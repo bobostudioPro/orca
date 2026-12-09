@@ -1573,6 +1573,7 @@
       "clearNotes": "Limpar notas",
       "resetZoom": "Redefinir zoom",
       "resetViewport": "Redefinir tamanho da viewport",
+      "stopFitWidth": "Parar de ajustar à largura",
       "findOnPage": "Localizar na página",
       "profile": "Perfil",
       "annotateModeWithShortcut": "Anotar, capturar ou desenhar ({{value0}})",
@@ -1678,6 +1679,9 @@
         "blockedFromOrigin": "{{origin}} tentou abrir um pop-up que o Orca não suporta aqui.",
         "blockedFromSite": "Um site tentou abrir um pop-up que o Orca não suporta aqui."
       }
+    },
+    "import": {
+      "cookiesHost": "Importados para {{host}}"
     }
   },
   "settings": {
@@ -2969,7 +2973,6 @@
       "title": "Bots",
       "description": "Seu colega de equipe de IA, com nome, memória e automações.",
       "slackConnected": "Conectado",
-      "permissionSameAsChats": "Igual aos chats",
       "enable": "Ativar bots",
       "enableDescription": "Mostra os bots neste computador, incluindo os bots dos seus servidores, e permite que os bots deste computador recebam mensagens e executem automações. Ao desativar, eles ficam ocultos; as pastas, a memória e os chats deles continuam onde estão.",
       "slackStatus": {
@@ -5200,7 +5203,12 @@
             "rateLimitResetsAvailable_one": "{{count}} redefinição de limite de taxa disponível",
             "rateLimitResetsAvailable_other": "{{count}} redefinições de limite de taxa disponíveis",
             "rateLimitResetsAvailable_many": "{{count}} redefinições de limite de taxa disponíveis",
-            "unsupportedOwner": "Uso indisponível para {{server}}"
+            "unsupportedOwner": "Uso indisponível para {{server}}",
+            "deepseek": {
+              "expired": {
+                "apiKey": "A chave de API do DeepSeek foi rejeitada. Substitua-a em Configurações."
+              }
+            }
           },
           "SshTargetStatusRow": {
             "sshHost": "Host SSH"
@@ -10587,7 +10595,14 @@
           "usageLabel": "Uso",
           "usageTitle": "Créditos de IA",
           "ghMismatch": "O GitHub CLI está conectado como @{{ghLogin}}. O cache do Copilot CLI de @{{copilotLogin}} está sendo usado.",
-          "staleUsage": "Último uso conhecido. A atualização mais recente falhou ({{reason}})"
+          "staleUsage": "Último uso conhecido. A atualização mais recente falhou ({{reason}})",
+          "signedIn": "Conectado",
+          "signedInFrom": "Conectado. O Orca consulta os créditos de IA na fonte “{{source}}”.",
+          "signedInGeneric": "Conectado pelo Copilot CLI neste computador.",
+          "signedOut": "Nenhuma sessão do GitHub Copilot CLI foi encontrada neste computador",
+          "source": {
+            "cliCache": "Cache do Copilot CLI"
+          }
         },
         "CursorAccountsSection": {
           "source": {
@@ -15177,13 +15192,11 @@
           "b2735221f5": "Carregando...",
           "8608ce4cb1": "A pré-visualização de markdown não está disponível para arquivos binários.",
           "37a0e81fa6": "Carregando pré-visualização...",
-          "8b1a605bae": "Este arquivo está em estado de conflito, mas nenhum arquivo da working tree está disponível para edição.",
           "2a512bb46a": "Tentar novamente",
           "39f018b052": "Não foi possível carregar o arquivo",
           "8a0898ae4c": "O diff de texto não está disponível para este arquivo.",
           "3c6e71df22": "O diff de texto não está disponível para este arquivo na comparação de branches.",
-          "6c4f1a8d2e": "Os detalhes da verificação não estão disponíveis.",
-          "resolveConflictGuidance": "Resolva o conflito no Git ou restaure um dos lados antes de reabri-lo."
+          "6c4f1a8d2e": "Os detalhes da verificação não estão disponíveis."
         },
         "ConflictComponents": {
           "f338288514": "Carregando conteúdo do conflito...",
@@ -19546,6 +19559,7 @@
             "appearanceMatchOrca": "Usar aparência do Orca",
             "appearanceLight": "Claro",
             "appearanceDark": "Escuro",
+            "fitWidth": "Ajustar à largura",
             "zoomPercent": "Zoom {{value0}}%"
           },
           "GrabConfirmationSheet": {
@@ -23091,6 +23105,10 @@
         "codexManagedNotSignedIn": "Esta conta do Codex não está conectada. Entre novamente nas configurações de Contas do Codex.",
         "antigravityNotSignedIn": "O Antigravity não está conectado à conta. Entre em Configurações → Contas → Antigravity. Depois, envie sua mensagem novamente.",
         "antigravitySystemNotSignedIn": "O Antigravity não está conectado à conta. Entre executando `agy` no computador que executa este chat e envie sua mensagem novamente.",
+        "antigravityAccountTypeUnsupported": "O Antigravity não oferece suporte ao tipo de conta selecionado. Atualize o Antigravity ou altere o tipo de conta em Configurações.",
+        "antigravityCloudProjectMissing": "O Google Agent Platform precisa de um projeto do Google Cloud. Execute `gcloud config set project <id>` ou informe um projeto em Configurações.",
+        "antigravityApiKeyUnreadable": "Não é possível ler neste computador a chave de API do Gemini salva para o Antigravity. Salve-a novamente em Configurações → Contas → Antigravity.",
+        "antigravityApiKeyMissing": "Não há uma chave de API do Gemini salva para o Antigravity e GEMINI_API_KEY não está definida. Adicione uma chave em Configurações → Contas → Antigravity.",
         "cliMissing": "{{agent}} não foi encontrado no computador que executa este chat. Instale-o ou verifique seu Comando em Configurações → Agentes.",
         "cliMissingInWslDistro": "{{agent}} não está instalado na distribuição WSL {{distro}}. Instale-o dentro de {{distro}} ou verifique seu Comando em Configurações → Agentes.",
         "signInFirst": "Entre na conta primeiro.",
@@ -26161,6 +26179,7 @@
       "full": "Raiz do repositório",
       "back": "Voltar para {{path}}",
       "retry": "Tentar novamente",
+      "startingDistro": "Iniciando {{distro}}…",
       "sparseStatus": "Checkout esparso",
       "scopeDetails": "Sobre o escopo do checkout esparso",
       "scopeExplanation": "O seletor de pastas altera o que você vê, não quais arquivos estão no checkout. A raiz do repositório inclui os arquivos da raiz e das pastas ancestrais que estão no checkout.",
@@ -28733,7 +28752,6 @@
         "generating": "Gerando…",
         "cancel": "Cancelar",
         "cancelRunning": "Cancelar geração",
-        "edit": "Editar descrição",
         "signedOut": "{{agent}} não está conectado. Entre nele e tente de novo.",
         "signIn": "Entrar",
         "signInAgent": "Entrar em {{agent}}",
@@ -29459,10 +29477,8 @@
       "reports": "Relata",
       "takesOver": "Assume",
       "agentsKeepRunning": "Os agentes deles continuam em execução.",
-      "uploadOrPaste": "<upload>Enviar</upload> ou colar",
       "purposeLabel": "Identidade",
       "purposePlaceholder": "Quem é e o que faz",
-      "uploadPasteOrDrop": "ou envie, cole ou arraste a sua",
       "pasteHint": "Cole uma imagem com {{shortcut}}",
       "changePicture": "Trocar imagem",
       "parts": {

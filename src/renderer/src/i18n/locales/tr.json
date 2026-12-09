@@ -601,6 +601,7 @@
       "clearNotes": "Notları temizle",
       "resetZoom": "Yakınlaştırmayı sıfırla",
       "resetViewport": "Görüntü alanı boyutunu sıfırla",
+      "stopFitWidth": "Genişliğe sığdırmayı durdur",
       "findOnPage": "Sayfada bul",
       "profile": "Profil",
       "annotateModeWithShortcut": "Not ekle, öğeyi yakala veya çiz ({{value0}})",
@@ -706,6 +707,9 @@
         "blockedFromOrigin": "{{origin}}, Orca'nın burada desteklemediği bir açılır pencere açmaya çalıştı.",
         "blockedFromSite": "Bir site Orca'nın burada desteklemediği bir açılır pencere açmaya çalıştı."
       }
+    },
+    "import": {
+      "cookiesHost": "{{host}} hedefine aktarılır"
     }
   },
   "editor": {
@@ -1946,7 +1950,6 @@
       "title": "Botlar",
       "description": "Adı, hafızası ve otomasyonları olan yapay zekâ ekip arkadaşınız.",
       "slackConnected": "Bağlandı",
-      "permissionSameAsChats": "Sohbetlerle aynı",
       "enable": "Botları etkinleştir",
       "enableDescription": "Sunucularınızdakiler dahil botları bu bilgisayarda gösterir. Bu bilgisayardaki botların mesaj almasını ve otomasyon çalıştırmasını sağlar. Kapatınca botlar gizlenir; klasörleri, hafızaları ve sohbetleri korunur.",
       "slackStatus": {
@@ -6473,7 +6476,12 @@
             "notYetUpdated": "Henüz güncellenmedi",
             "rateLimitResetsAvailable_other": "{{count}} hız sınırı sıfırlama hakkı kullanılabilir",
             "rateLimitResetsAvailable_one": "{{count}} hız sınırı sıfırlama hakkı kullanılabilir",
-            "unsupportedOwner": "{{server}} için kullanım bilgisi alınamıyor"
+            "unsupportedOwner": "{{server}} için kullanım bilgisi alınamıyor",
+            "deepseek": {
+              "expired": {
+                "apiKey": "DeepSeek API anahtarı reddedildi. Ayarlar bölümünde değiştirin."
+              }
+            }
           },
           "SshTargetStatusRow": {
             "sshHost": "SSH sunucusu"
@@ -14226,7 +14234,14 @@
           "usageLabel": "Kullanım",
           "usageTitle": "Yapay zekâ kredileri",
           "ghMismatch": "GitHub CLI’da @{{ghLogin}} olarak oturum açık. @{{copilotLogin}} için Copilot CLI önbelleği kullanılıyor.",
-          "staleUsage": "Bilinen son kullanım. Son yenileme başarısız oldu ({{reason}})"
+          "staleUsage": "Bilinen son kullanım. Son yenileme başarısız oldu ({{reason}})",
+          "signedIn": "Oturum açık",
+          "signedInFrom": "Oturum açık. Orca, yapay zekâ kredilerini {{source}} üzerinden okur.",
+          "signedInGeneric": "Bu bilgisayarda Copilot CLI üzerinden oturum açıldı.",
+          "signedOut": "Bu bilgisayarda açık bir GitHub Copilot CLI oturumu bulunamadı",
+          "source": {
+            "cliCache": "Copilot CLI önbelleği"
+          }
         },
         "CursorAccountsSection": {
           "source": {
@@ -18087,13 +18102,11 @@
           "b2735221f5": "Yükleniyor...",
           "8608ce4cb1": "İkili dosyalar için Markdown önizlemesi kullanılamaz.",
           "37a0e81fa6": "Önizleme yükleniyor...",
-          "8b1a605bae": "Bu dosya conflict durumunda, ancak düzenlenebilecek bir working tree dosyası yok.",
           "2a512bb46a": "Yeniden dene",
           "39f018b052": "Dosya yüklenemedi",
           "8a0898ae4c": "Bu dosya için metin diff'i kullanılamıyor.",
           "3c6e71df22": "Branch karşılaştırmasında bu dosya için metin diff'i kullanılamıyor.",
-          "6c4f1a8d2e": "Kontrol ayrıntıları kullanılamıyor.",
-          "resolveConflictGuidance": "Yeniden açmadan önce çakışmayı Git'te çözün veya bir tarafı geri yükleyin."
+          "6c4f1a8d2e": "Kontrol ayrıntıları kullanılamıyor."
         },
         "EditorPanelHeader": {
           "4157f3cbf3": "Markdown Önizlemesini Aç",
@@ -19330,6 +19343,7 @@
             "appearanceMatchOrca": "Orca ile eşleştir",
             "appearanceLight": "Açık",
             "appearanceDark": "Koyu",
+            "fitWidth": "Genişliğe sığdır",
             "zoomPercent": "Yakınlaştırma %{{value0}}"
           },
           "GrabConfirmationSheet": {
@@ -21356,6 +21370,10 @@
         "codexSystemNotSignedIn": "Codex oturumu açık değil. `{{loginCommand}}` komutunu çalıştırın.",
         "codexManagedNotSignedIn": "Bu Codex hesabında oturum açık değil. Codex Hesapları ayarlarından yeniden oturum açın.",
         "antigravityNotSignedIn": "Antigravity oturumu açık değil. Ayarlar → Hesaplar → Antigravity bölümünden oturum açın. Ardından mesajınızı yeniden gönderin.",
+        "antigravityAccountTypeUnsupported": "Antigravity seçilen hesap türünü desteklemiyor. Antigravity'yi güncelleyin veya Ayarlar bölümünde hesap türünü değiştirin.",
+        "antigravityCloudProjectMissing": "Google Agent Platform için bir Google Cloud projesi gerekir. `gcloud config set project <id>` komutunu çalıştırın veya Ayarlar bölümünde bir proje girin.",
+        "antigravityApiKeyUnreadable": "Antigravity için kaydedilen Gemini API anahtarı bu bilgisayarda okunamıyor. Ayarlar → Hesaplar → Antigravity bölümünde anahtarı yeniden kaydedin.",
+        "antigravityApiKeyMissing": "Antigravity için kaydedilmiş bir Gemini API anahtarı yok ve GEMINI_API_KEY ayarlanmamış. Ayarlar → Hesaplar → Antigravity bölümünde bir anahtar ekleyin.",
         "cliMissing": "Bu sohbetin çalıştığı bilgisayarda {{agent}} bulunamadı. Yükleyin veya Ayarlar → Ajanlar bölümündeki Komut ayarını kontrol edin.",
         "cliMissingInWslDistro": "{{agent}}, {{distro}} WSL dağıtımında yüklü değil. {{distro}} içine yükleyin veya Ayarlar → Ajanlar bölümündeki Komut ayarını kontrol edin.",
         "signInFirst": "Önce oturum açın.",
@@ -25740,6 +25758,7 @@
       "full": "Repo kökü",
       "back": "{{path}} yoluna dön",
       "retry": "Tekrar dene",
+      "startingDistro": "{{distro}} başlatılıyor…",
       "sparseStatus": "Sparse checkout",
       "scopeDetails": "Sparse checkout kapsamı hakkında",
       "scopeExplanation": "Klasör seçici, çalışma alanına alınan dosyaları değil, gördüklerinizi değiştirir. Repo kökü, çalışma alanına alınan kök ve üst klasörlerdeki dosyaları içerir.",
@@ -28660,10 +28679,8 @@
       "reports": "Raporlar",
       "takesOver": "Devralır",
       "agentsKeepRunning": "Ajanları çalışmaya devam eder.",
-      "uploadOrPaste": "<upload>Yükleyin</upload> veya yapıştırın",
       "purposeLabel": "Kimlik",
       "purposePlaceholder": "Botun kimliği ve görevi",
-      "uploadPasteOrDrop": "veya kendi görselinizi yükleyin, yapıştırın ya da sürükleyip bırakın",
       "pasteHint": "{{shortcut}} ile görsel yapıştırın",
       "changePicture": "Resmi değiştir",
       "parts": {
@@ -30767,7 +30784,6 @@
         "failedFor": "{{name}} için resim oluşturulamadı.",
         "cancel": "İptal",
         "cancelRunning": "Oluşturmayı iptal et",
-        "edit": "Açıklamayı düzenle",
         "signedOut": "{{agent}} oturumu açık değil. Oturum açıp yeniden deneyin.",
         "signIn": "Oturum aç",
         "signInAgent": "{{agent}} oturumu aç",
