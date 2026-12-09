@@ -1,11 +1,11 @@
 import {
-  deriveGiteaCommitStatus,
   mapGiteaPullRequest,
   mapGiteaPullRequestState,
   type GiteaPullRequestInfo,
-  type RawGiteaCombinedStatus,
   type RawGiteaPullRequest
 } from './pull-request-mappers'
+import { getGiteaCommitChecks } from './commit-checks'
+import { encodedGiteaRepoPath } from './repo-path'
 import { shouldHideNonOpenReviewOnDefaultBranch } from '../source-control/repo-default-branch'
 import { findOwnedBranchPullRequest, matchesBranch } from './pull-request-head-ownership'
 import { getGiteaRepoRef, type GiteaRepoRef } from './repository-ref'
@@ -21,6 +21,11 @@ import {
   giteaAuthHeadersForBaseUrl,
   normalizeGiteaApiBaseUrl
 } from './auth-config'
+import {
+  getStoredGiteaMetadata,
+  hasStoredGiteaCredential,
+  loadStoredGiteaSecret
+} from './credential-store'
 
 export { giteaAuthHeadersForBaseUrl, normalizeGiteaApiBaseUrl }
 
@@ -40,12 +45,8 @@ export type GiteaAuthStatus = {
 
 type BranchLookupOptions = HostedReviewExecutionOptions & { creationBaseBranch?: string }
 
-function encodedRepoPath(repo: GiteaRepoRef): string {
-  return `${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}`
-}
-
 function giteaPullRequestScanKey(repo: GiteaRepoRef, baseUrl?: string): string {
-  return `${baseUrl ?? giteaApiBaseUrlForRepo(repo)}/${encodedRepoPath(repo)}`
+  return `${baseUrl ?? giteaApiBaseUrlForRepo(repo)}/${encodedGiteaRepoPath(repo)}`
 }
 
 /** Invalidate after creation so card refreshes cannot reuse a cached miss. */
@@ -55,26 +56,12 @@ export function invalidateGiteaPullRequestScanForRepo(repo: GiteaRepoRef): void 
   invalidateGiteaPullRequestScan(`${repoKey}::strict`)
 }
 
-async function getCommitStatus(
-  repo: GiteaRepoRef,
-  headSha: string | undefined
-): Promise<ReturnType<typeof deriveGiteaCommitStatus>> {
-  if (!headSha) {
-    return 'neutral'
-  }
-  const data = await requestJsonAtBase<RawGiteaCombinedStatus>(
-    giteaApiBaseUrlForRepo(repo),
-    `/repos/${encodedRepoPath(repo)}/commits/${encodeURIComponent(headSha)}/status`
-  )
-  return deriveGiteaCommitStatus(data)
-}
-
 async function normalizePullRequest(
   repo: GiteaRepoRef,
   raw: RawGiteaPullRequest
 ): Promise<GiteaPullRequestInfo | null> {
-  const status = await getCommitStatus(repo, raw.head?.sha?.trim())
-  return mapGiteaPullRequest(raw, status)
+  const { status, checksSummary } = await getGiteaCommitChecks(repo, raw.head?.sha?.trim())
+  return mapGiteaPullRequest(raw, status, checksSummary)
 }
 
 async function readPullRequests(
@@ -112,9 +99,15 @@ async function findPullRequestByHead(
 
 export async function getGiteaAuthStatus(): Promise<GiteaAuthStatus> {
   const config = getGiteaAuthConfig()
-  const tokenConfigured = config.token !== null
+  const stored = await hasStoredGiteaCredential()
+  const metadata = stored ? await getStoredGiteaMetadata() : null
+  // Memory only: status must not trigger a keychain prompt on every preflight.
+  const storedSecret = stored ? await loadStoredGiteaSecret() : null
+  const token = config.token ?? storedSecret?.token ?? null
   const baseUrlFromEnv = config.apiBaseUrlFromEnv === true
-  if (!config.apiBaseUrl) {
+  const tokenConfigured = token !== null || stored
+  const baseUrl = config.apiBaseUrl ?? metadata?.baseUrl ?? null
+  if (!baseUrl) {
     return {
       configured: false,
       authenticated: false,
@@ -125,15 +118,16 @@ export async function getGiteaAuthStatus(): Promise<GiteaAuthStatus> {
     }
   }
 
-  if (!tokenConfigured) {
-    const version = await requestJsonAtBase<{ version?: string }>(config.apiBaseUrl, '/version', {
-      timeoutMs: 4000
+  if (!token) {
+    const version = await requestJsonAtBase<{ version?: string }>(baseUrl, '/version', {
+      timeoutMs: 4000,
+      skipAuth: true
     })
     return {
       configured: version !== null,
       authenticated: false,
       account: null,
-      baseUrl: config.apiBaseUrl,
+      baseUrl,
       baseUrlFromEnv,
       tokenConfigured
     }
@@ -143,12 +137,12 @@ export async function getGiteaAuthStatus(): Promise<GiteaAuthStatus> {
     login?: string | null
     username?: string | null
     full_name?: string | null
-  }>(config.apiBaseUrl, '/user', { timeoutMs: 4000 })
+  }>(baseUrl, '/user', { timeoutMs: 4000 })
   return {
     configured: true,
     authenticated: user !== null,
     account: user?.login ?? user?.username ?? user?.full_name ?? null,
-    baseUrl: config.apiBaseUrl,
+    baseUrl,
     baseUrlFromEnv,
     tokenConfigured
   }
@@ -170,7 +164,7 @@ export async function getGiteaPullRequest(
   }
   const raw = await requestJsonAtBase<RawGiteaPullRequest>(
     giteaApiBaseUrlForRepo(repo),
-    `/repos/${encodedRepoPath(repo)}/pulls/${encodeURIComponent(String(prNumber))}`
+    `/repos/${encodedGiteaRepoPath(repo)}/pulls/${encodeURIComponent(String(prNumber))}`
   )
   return raw ? normalizePullRequest(repo, raw) : null
 }
@@ -203,7 +197,7 @@ export async function getGiteaPullRequestForBranch(
 
   // Snapshot the base once so a Settings change cannot mix lookups across servers.
   const apiBase = giteaApiBaseUrlForRepo(repo)
-  const pullsPath = `/repos/${encodedRepoPath(repo)}/pulls`
+  const pullsPath = `/repos/${encodedGiteaRepoPath(repo)}/pulls`
   const findOwned = (pulls: readonly RawGiteaPullRequest[]) =>
     findOwnedBranchPullRequest(pulls, {
       repoPath,

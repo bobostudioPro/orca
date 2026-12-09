@@ -3472,6 +3472,44 @@
         "squashLabel": "压缩合并",
         "squashTitle": "压缩合并 PR #{{number}}？"
       },
+      "giteaItemPage": {
+        "updated": "更新于 {{time}}",
+        "loading": "加载中…",
+        "noDescription": "未提供描述。",
+        "comments": "评论",
+        "noComments": "还没有评论。",
+        "commentPlaceholder": "添加评论…",
+        "comment": "评论",
+        "checksPassed": "{{passed}}/{{total}} 个检查通过",
+        "checksNone": "尚未报告任何 CI 检查",
+        "refreshChecks": "刷新检查项",
+        "openCheck": "打开检查项",
+        "repoMissing": "未找到仓库",
+        "backToPrs": "拉取请求",
+        "backToIssues": "议题",
+        "openWeb": "在 Gitea / Forgejo 中打开",
+        "startWorkspace": "启动工作区",
+        "copyLink": "复制链接",
+        "linkCopied": "链接已复制",
+        "copyFailed": "复制链接失败",
+        "createMerge": "创建合并提交",
+        "retry": "重试",
+        "conversation": "对话",
+        "checks": "检查项",
+        "filesTitle": "文件",
+        "filesEmpty": "无文件变更",
+        "fileNoPatch": "该文件无可用差异",
+        "filesRefresh": "刷新文件",
+        "assignees": "负责人",
+        "reviewers": "评审人",
+        "noReviewers": "未请求评审人",
+        "sidebarNone": "无",
+        "viewChecks": "查看检查项",
+        "stateOpen": "开放",
+        "stateClosed": "已关闭",
+        "stateMerged": "已合并",
+        "stateDraft": "草稿"
+      },
       "PullRequestPage": {
         "2560588245": "请求评审人失败",
         "6ad2c1ab9c": "没有更改任何文件",
@@ -3960,7 +3998,34 @@
           "linearViewNotFound": "未找到已保存的 Linear 视图",
           "linearViewRestoreFailed": "恢复已保存的 Linear 视图失败"
         },
-        "gitlabLoadFailed": "无法加载 GitLab 工作项，请刷新重试"
+        "gitlabLoadFailed": "无法加载 GitLab 工作项，请刷新重试",
+        "giteaReviewersColumn": "评审人",
+        "giteaSearchPlaceholder": "按标题或 # 筛选",
+        "giteaSearchLabel": "筛选 Gitea / Forgejo 工作项",
+        "giteaSearchEmpty": "没有符合此筛选的工作项。",
+        "giteaRowActions": "工作项操作",
+        "giteaMerge": "合并",
+        "giteaSquash": "压缩合并",
+        "giteaRebase": "变基合并",
+        "giteaMergeTitle": "{{method}}拉取请求 #{{number}}？",
+        "giteaMergeDescription": "这将在 Gitea / Forgejo 上合并该拉取请求。",
+        "giteaMergeFailed": "合并拉取请求失败",
+        "giteaMerged": "已合并拉取请求 #{{number}}",
+        "giteaClose": "关闭",
+        "giteaReopen": "重新打开",
+        "giteaCloseTitle": "关闭 #{{number}}？",
+        "giteaReopenTitle": "重新打开 #{{number}}？",
+        "giteaStateDescription": "这将更新 Gitea / Forgejo 上的工作项。",
+        "giteaStateFailed": "更新工作项失败",
+        "giteaClosed": "已关闭 #{{number}}",
+        "giteaReopened": "已重新打开 #{{number}}",
+        "giteaComment": "评论",
+        "giteaCommentTitle": "评论 #{{number}}",
+        "giteaCommentDescription": "发布到 Gitea / Forgejo。",
+        "giteaCommentBody": "评论",
+        "giteaCommentFailed": "添加评论失败",
+        "giteaCommentAdded": "已添加评论",
+        "giteaCancel": "取消"
       },
       "Terminal": {
         "73768427cf": "关闭",
@@ -14434,6 +14499,24 @@
       },
       "right": {
         "sidebar": {
+          "gitea": {
+            "merge": {
+              "state": {
+                "merged": "已合并",
+                "mergedTooltip": "该拉取请求已合并",
+                "closed": "已关闭",
+                "closedTooltip": "该拉取请求已关闭",
+                "draft": "草稿",
+                "draftTooltip": "标记为可评审后才能合并",
+                "conflicts": "有冲突",
+                "conflictsTooltip": "Gitea / Forgejo 报告了合并冲突",
+                "checking": "检查中",
+                "checkingTooltip": "Gitea / Forgejo 正在计算可合并状态",
+                "mergeable": "可以合并",
+                "mergeableTooltip": "Gitea / Forgejo 表示该拉取请求可以合并"
+              }
+            }
+          },
           "BulkActionBar": {
             "selectedCount_other": "已选择 {{count}} 项",
             "stageCount": "暂存（{{count}}）",
@@ -15091,7 +15174,6 @@
                 "conflictsBlockThisPr": "冲突阻止了此 PR",
                 "copyComment": "复制评论",
                 "sendComment": "发送",
-                "commentingRequiresGitHubPrTarget": "发表评论需要指定 GitHub PR 的目标仓库",
                 "selectWorkspaceBeforeAiAction": "启动 AI 操作前请选择工作区",
                 "operation": {
                   "rebase": "变基",

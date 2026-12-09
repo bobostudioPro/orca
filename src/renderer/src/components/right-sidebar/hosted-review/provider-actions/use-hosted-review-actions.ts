@@ -19,6 +19,7 @@ import { translate } from '@/i18n/i18n'
 import { getHostedReviewStateChangeCopy } from './hosted-review-state-change-copy'
 import { buildGitHubPRStackMergeConfirmation } from './github-pr-stack-confirmation'
 import { useReadyHostedReviewAction } from './use-ready-hosted-review-action'
+import { mergeGiteaHostedReview, updateGiteaHostedReviewState } from './hosted-review-gitea-actions'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
 export type HostedReviewActionInfo = Pick<
@@ -43,6 +44,7 @@ export function useHostedReviewActions({
   githubPR,
   repo,
   isGitLab,
+  isGitea,
   shortLabel,
   reviewLabel,
   defaultMergeMethod,
@@ -53,6 +55,7 @@ export function useHostedReviewActions({
   githubPR?: PRInfo | null
   repo: Repo
   isGitLab: boolean
+  isGitea: boolean
   shortLabel: string
   reviewLabel: string
   defaultMergeMethod: GitHubPRMergeMethod
@@ -79,6 +82,7 @@ export function useHostedReviewActions({
     githubPR,
     repo,
     isGitLab,
+    isGitea,
     shortLabel,
     reviewLabel,
     onRefreshReview,
@@ -87,7 +91,7 @@ export function useHostedReviewActions({
 
   const handleMerge = useCallback(
     async (method: GitHubPRMergeMethod = defaultMergeMethod) => {
-      if (!isGitLab && githubPR?.stack) {
+      if (!isGitLab && !isGitea && githubPR?.stack) {
         const usesMergeQueue =
           review.mergeQueueRequired === true || githubPR.mergeQueueRequired === true
         const confirmed = await confirm(
@@ -116,13 +120,15 @@ export function useHostedReviewActions({
               projectRef: review.gitlabProject,
               method
             })
-          : await mergeGitHubHostedReview({
-              repo,
-              prNumber: review.number,
-              method,
-              prRepo: githubPR?.prRepo ?? null,
-              expectedHeadSha: githubPR?.headSha ?? null
-            })
+          : isGitea
+            ? await mergeGiteaHostedReview({ repo, prNumber: review.number, method })
+            : await mergeGitHubHostedReview({
+                repo,
+                prNumber: review.number,
+                method,
+                prRepo: githubPR?.prRepo ?? null,
+                expectedHeadSha: githubPR?.headSha ?? null
+              })
         if (!result.ok) {
           setActionError(codeHostErrorText(result))
         }
@@ -140,6 +146,7 @@ export function useHostedReviewActions({
       githubPR?.mergeQueueRequired,
       githubPR?.stack,
       isGitLab,
+      isGitea,
       defaultMergeMethod,
       onRefreshReview,
       repo,
@@ -150,7 +157,7 @@ export function useHostedReviewActions({
   )
 
   const handleAutoMerge = useCallback(async () => {
-    if (isGitLab || !autoMergeAction) {
+    if (isGitLab || isGitea || !autoMergeAction) {
       return
     }
     const enabled = autoMergeAction.kind === 'enable'
@@ -176,6 +183,7 @@ export function useHostedReviewActions({
   }, [
     githubPR?.prRepo,
     isGitLab,
+    isGitea,
     autoMergeAction,
     defaultMergeMethod,
     onRefreshReview,
@@ -223,12 +231,14 @@ export function useHostedReviewActions({
                 iid: review.number,
                 projectRef: review.gitlabProject
               })
-          : await updateGitHubHostedReviewState({
-              repo,
-              prNumber: review.number,
-              prRepo: githubPR?.prRepo ?? null,
-              nextState
-            })
+          : isGitea
+            ? await updateGiteaHostedReviewState({ repo, prNumber: review.number, nextState })
+            : await updateGitHubHostedReviewState({
+                repo,
+                prNumber: review.number,
+                prRepo: githubPR?.prRepo ?? null,
+                nextState
+              })
         if (!result.ok) {
           const message = codeHostErrorText(result)
           setActionError(message)
@@ -261,6 +271,7 @@ export function useHostedReviewActions({
       confirm,
       githubPR?.prRepo,
       isGitLab,
+      isGitea,
       onRefreshReview,
       repo,
       review.gitlabProject,

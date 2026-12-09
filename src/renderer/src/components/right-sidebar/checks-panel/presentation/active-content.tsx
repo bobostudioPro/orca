@@ -43,6 +43,7 @@ export function ChecksPanelActiveContent({
     activeConnectionId,
     activeConflictReview,
     activeGitLabReview,
+    activeGiteaReview,
     activeReview,
     activeSourceControlLaunchPlatform,
     activeWorktree,
@@ -90,6 +91,7 @@ export function ChecksPanelActiveContent({
     isRefreshing,
     isResolvingConflictsWithAI,
     linkedGitLabMR,
+    linkedGiteaPR,
     manualRefreshError,
     pendingCommentResolutionRef,
     pr,
@@ -134,7 +136,11 @@ export function ChecksPanelActiveContent({
         <ChecksPanelReviewHeader
           review={activeReview}
           isRefreshing={isRefreshing}
-          canUnlinkReview={activeReview.provider === 'github' ? true : linkedGitLabMR !== null}
+          canUnlinkReview={
+            activeReview.provider === 'github'
+              ? true
+              : linkedGitLabMR !== null || linkedGiteaPR !== null
+          }
           modifierHintDestination={hostedReviewModifierHintDestination}
           onRefresh={() => void handleRefresh()}
           onOpenReview={handleOpenPR}
@@ -301,11 +307,11 @@ export function ChecksPanelActiveContent({
         selectionClearRequest={commentsSelectionClearRequest}
         resolveCommentsWithAIDisabled={Boolean(resolveCommentsWithAIDisabledReason)}
         resolveCommentsWithAIDisabledReason={resolveCommentsWithAIDisabledReason}
-        onAddComment={pr ? handleAddPRComment : undefined}
+        onAddComment={pr || activeGiteaReview ? handleAddPRComment : undefined}
         onResolveSelectedCommentsWithAI={
           sourceControlAiActionsVisible ? handleResolveCommentsWithAI : undefined
         }
-        onReply={pr ? handleReplyToComment : undefined}
+        onReply={pr || activeGiteaReview ? handleReplyToComment : undefined}
         onResolve={pr || activeGitLabReview ? handleResolve : undefined}
         onEditComment={pr ? handleEditComment : undefined}
         onDeleteComment={pr ? handleDeleteComment : undefined}

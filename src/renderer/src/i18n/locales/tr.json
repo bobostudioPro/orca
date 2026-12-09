@@ -15970,7 +15970,6 @@
                 "conflictsBlockThisPr": "Çakışmalar bu PR'ı engelliyor",
                 "copyComment": "Yorumu kopyala",
                 "sendComment": "Gönder",
-                "commentingRequiresGitHubPrTarget": "Yorum yapmak için GitHub PR'ının hedef repository'si gereklidir.",
                 "selectWorkspaceBeforeAiAction": "Bir AI eylemi başlatmadan önce bir çalışma alanı seçin.",
                 "operation": {
                   "rebase": "Rebase",

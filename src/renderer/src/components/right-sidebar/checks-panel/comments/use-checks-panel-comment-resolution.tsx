@@ -45,7 +45,7 @@ type ChecksPanelCommentResolutionInput = Pick<
 > &
   Pick<
     ChecksPanelContextState,
-    'activeGitLabReview' | 'activeReview' | 'pr' | 'prCacheKey' | 'prNumber'
+    'activeGitLabReview' | 'activeGiteaReview' | 'activeReview' | 'pr' | 'prCacheKey' | 'prNumber'
   > &
   Pick<ChecksPanelReviewState, 'sourceControlAiActionsVisible'>
 
@@ -53,6 +53,7 @@ export function useChecksPanelCommentResolution(model: ChecksPanelCommentResolut
   const t = useTranslate()
   const {
     activeGitLabReview,
+    activeGiteaReview,
     activeReview,
     activeWorktree,
     activeWorktreeId,
@@ -180,12 +181,12 @@ export function useChecksPanelCommentResolution(model: ChecksPanelCommentResolut
     ]
   )
 
-  const canTargetPRComments = Boolean(repo && prNumber && pr?.prRepo)
+  const canTargetPRComments = Boolean(repo && (activeGiteaReview || (prNumber && pr?.prRepo)))
   const commentsDisabledReason = canTargetPRComments
     ? undefined
     : t(
-        'auto.components.right.sidebar.checks.panel.content.commentingRequiresGitHubPrTarget',
-        'Commenting requires a GitHub PR repository target.'
+        'auto.components.right.sidebar.checks.panel.content.commentingRequiresPrTarget',
+        'Commenting requires a pull request target.'
       )
   const workspace = worktreeLaunchWorkspace(activeWorktreeId ?? '')
   const observation = useAgentMenuObservation(
@@ -249,7 +250,9 @@ export function useChecksPanelCommentResolution(model: ChecksPanelCommentResolut
               ? 'Open a GitHub PR before resolving comments.'
               : activeReview.provider === 'gitlab' && !activeGitLabReview
                 ? 'Open a GitLab MR before resolving comments.'
-                : undefined
+                : activeReview.provider === 'gitea'
+                  ? 'Resolving review threads is not supported for Gitea / Forgejo yet.'
+                  : undefined
   return {
     handleResolve,
     canTargetPRComments,

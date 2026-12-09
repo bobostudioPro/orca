@@ -7,6 +7,9 @@ import ProjectViewWrapper from '@/components/github-project/ProjectViewWrapper'
 import { TaskPageGitHubList } from './github/listing/List'
 import { TaskPageGitLabTodoList } from './gitlab/TodoList'
 import { TaskPageGitLabItemList } from './gitlab/ItemList'
+import { TaskPageGiteaItemList } from './gitea/ItemList'
+import { GiteaItemPage } from '@/components/gitea-item-page/GiteaItemPage'
+import { getWorkItemRepo } from '@/lib/work-items/work-item-repo-row'
 import { TaskPageJiraContent } from './jira/Content'
 export function TaskPageContent({
   model
@@ -27,9 +30,32 @@ export function TaskPageContent({
     setDialogWorkItem,
     handleDialogReviewRequestsChange,
     closeTaskDetailPage,
-    handleUseWorkItem
+    handleUseWorkItem,
+    handleUseGiteaItem,
+    pageData,
+    repos
   } = model
-  return taskSource === 'github' && dialogWorkItem ? (
+  const openGiteaWorkItem = pageData.openGiteaWorkItem
+  return taskSource === 'gitea' && openGiteaWorkItem ? (
+    <GiteaItemPage
+      key={`${openGiteaWorkItem.repoId ?? ''}:${openGiteaWorkItem.type}:${openGiteaWorkItem.number}`}
+      workItem={openGiteaWorkItem}
+      repo={
+        openGiteaWorkItem.repoId
+          ? (getWorkItemRepo(repos, {
+              repoId: openGiteaWorkItem.repoId,
+              ...(openGiteaWorkItem.repoHostId ? { repoHostId: openGiteaWorkItem.repoHostId } : {})
+            }) ?? null)
+          : null
+      }
+      initialTab={pageData.openGiteaInitialTab}
+      onUse={(item) => {
+        closeTaskDetailPage()
+        handleUseGiteaItem(item)
+      }}
+      onClose={closeTaskDetailPage}
+    />
+  ) : taskSource === 'github' && dialogWorkItem ? (
     dialogWorkItem.type === 'pr' ? (
       <PullRequestPage
         workItem={dialogWorkItem}
@@ -75,6 +101,8 @@ export function TaskPageContent({
     <TaskPageGitLabTodoList model={model} />
   ) : taskSource === 'gitlab' ? (
     <TaskPageGitLabItemList model={model} />
+  ) : taskSource === 'gitea' ? (
+    <TaskPageGiteaItemList model={model} />
   ) : (
     <TaskPageJiraContent model={model} />
   )

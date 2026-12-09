@@ -1,28 +1,27 @@
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import { forgeOwnerHostIdForWorkspace } from '@/runtime/source-control/forge/forge-credential-target'
-import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
 import React, { useCallback, useEffect, useRef } from 'react'
 import { ENTRY_REFRESH_GRACE_MS, shouldEntryRefresh } from './checks-entry-refresh'
+import { refreshGiteaHostedReviewAfterMutation } from './gitea-hosted-review-refresh'
+import { saveHostedReviewTitle } from './hosted-review-title-save'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
-import { toast } from 'sonner'
 
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
 import type { ChecksPanelReviewState } from '../review-state/use-checks-panel-review-state'
 import type { ChecksPanelPollingState } from './use-checks-panel-polling'
 import type { ChecksPanelReviewDataState } from '../review-data/use-checks-panel-review-data'
-import { translate } from '@/i18n/i18n'
-import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
 type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
   ChecksPanelContextState,
   | 'activeGitLabReview'
+  | 'activeGiteaReview'
   | 'activeReview'
   | 'clearTitleInputFocusTimer'
   | 'fallbackGitHubPRNumber'
   | 'hostedReviewCacheKey'
   | 'isFolder'
   | 'isGitLabReviewContext'
+  | 'isGiteaReviewContext'
   | 'linkedAzureDevOpsPR'
   | 'linkedBitbucketPR'
   | 'linkedGiteaPR'
@@ -55,7 +54,7 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
     | 'titleInputRef'
   > &
   Pick<ChecksPanelReviewState, 'checksFetchedAt' | 'commentsFetchedAt' | 'prFetchedAt'> &
-  Pick<ChecksPanelPollingState, 'fetchChecks' | 'fetchGitLabDetails'> &
+  Pick<ChecksPanelPollingState, 'fetchChecks' | 'fetchGitLabDetails' | 'fetchGiteaDetails'> &
   Pick<ChecksPanelReviewDataState, 'fetchComments'>
 
 export function useChecksPanelEntryRefreshAndTitleActions(
@@ -63,6 +62,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
 ) {
   const {
     activeGitLabReview,
+    activeGiteaReview,
     activeReview,
     activeWorktree,
     activeWorktreeId,
@@ -75,11 +75,13 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     fetchChecks,
     fetchComments,
     fetchGitLabDetails,
+    fetchGiteaDetails,
     fetchHostedReviewForBranch,
     fetchPRForBranch,
     hostedReviewCacheKey,
     isFolder,
     isGitLabReviewContext,
+    isGiteaReviewContext,
     isPanelVisible,
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
@@ -109,7 +111,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
         return
       }
       // Tab entry is automatic: preserve rate-limit guards and force only panes already known stale.
-      if (isGitLabReviewContext) {
+      if (isGitLabReviewContext || isGiteaReviewContext) {
         void fetchHostedReviewForBranch(repo.path, branch, {
           force: true,
           repoId: repo.id,
@@ -125,6 +127,8 @@ export function useChecksPanelEntryRefreshAndTitleActions(
         // Entering the tab is a user act: it may start a stopped WSL distro (E9).
         if (activeGitLabReview) {
           void fetchGitLabDetails()
+        } else if (activeGiteaReview) {
+          void fetchGiteaDetails()
         }
         return
       }
@@ -138,6 +142,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     },
     [
       activeGitLabReview,
+      activeGiteaReview,
       activeWorktree?.head,
       activeWorktreeId,
       branch,
@@ -146,8 +151,10 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       fetchChecks,
       fetchComments,
       fetchGitLabDetails,
+      fetchGiteaDetails,
       fetchHostedReviewForBranch,
       isGitLabReviewContext,
+      isGiteaReviewContext,
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
@@ -160,7 +167,9 @@ export function useChecksPanelEntryRefreshAndTitleActions(
   // Check freshness on tab entry to catch external changes before TTL expiry; see docs/refresh-on-checks-tab.md.
   const entryKey =
     isPanelVisible && repo && !isFolder && branch
-      ? `${activeWorktreeId ?? ''}::${activeGitLabReview ? hostedReviewCacheKey : prCacheKey}`
+      ? `${activeWorktreeId ?? ''}::${
+          activeGitLabReview || activeGiteaReview ? hostedReviewCacheKey : prCacheKey
+        }`
       : ''
   const lastEntryKeyRef = useRef<string>('')
   useEffect(() => {
@@ -244,6 +253,26 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       }
       return
     }
+    if (activeReview?.provider === 'gitea') {
+      await refreshGiteaHostedReviewAfterMutation({
+        model: {
+          activeGiteaReview,
+          fallbackGitHubPRNumber,
+          linkedAzureDevOpsPR,
+          linkedBitbucketPR,
+          linkedGiteaPR,
+          linkedGitLabMR,
+          linkedPR
+        },
+        repo,
+        branch,
+        worktree: activeWorktree,
+        fetchHostedReviewForBranch,
+        fetchGiteaDetails,
+        isRequestCurrent
+      })
+      return
+    }
     const refreshedPR = await fetchPRForBranch(repo.path, branch, {
       force: true,
       repoId: repo.id,
@@ -269,12 +298,14 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     }).catch(() => null)
   }, [
     activeGitLabReview,
+    activeGiteaReview,
     activeReview?.provider,
-    activeWorktree?.head,
+    activeWorktree,
     activeWorktreeId,
     branch,
     fallbackGitHubPRNumber,
     fetchGitLabDetails,
+    fetchGiteaDetails,
     fetchHostedReviewForBranch,
     fetchPRForBranch,
     linkedAzureDevOpsPR,
@@ -304,7 +335,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     setEditingTitle,
     titleInputFocusTimerRef,
     setTitleDraft,
-    titleInputRef.current
+    titleInputRef
   ])
 
   const handleCancelEdit = useCallback(() => {
@@ -320,46 +351,17 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       setEditingTitle(false)
       return
     }
-    const failedMessage = translate(
-      'taskProviders.linear.titleUpdateFailed',
-      'Failed to update title'
-    )
     const requestContextKey = panelContextKey
     let saved = false
     setTitleSaving(true)
     try {
-      if (activeReview.provider === 'gitlab') {
-        const selector = {
-          repoPath: repo.path,
-          repoId: repo.id,
-          repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(repo, activeWorktree)
-        }
-        const result = await gitLabApiFor(selector).updateMR({
-          ...selector,
-          iid: activeReview.number,
-          projectRef: activeReview.gitlabProject,
-          updates: { title: nextTitle }
-        })
-        saved = result.ok
-        if (!result.ok) {
-          toast.error(codeHostErrorText(result))
-        }
-      } else {
-        saved =
-          pr !== null &&
-          (await window.api.gh.updatePRTitle({
-            repoPath: repo.path,
-            repoId: repo.id,
-            prNumber: pr.number,
-            title: nextTitle,
-            prRepo: pr.prRepo ?? null
-          }))
-        if (!saved) {
-          toast.error(failedMessage)
-        }
-      }
-    } catch {
-      toast.error(failedMessage)
+      saved = await saveHostedReviewTitle({
+        repo,
+        worktree: activeWorktree,
+        review: activeReview,
+        pr,
+        title: nextTitle
+      })
     } finally {
       clearTitleInputFocusTimer()
       // Why: the panel may show another review by now, whose own edit must stay open.

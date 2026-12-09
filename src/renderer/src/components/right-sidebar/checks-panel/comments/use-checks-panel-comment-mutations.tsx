@@ -18,6 +18,8 @@ import type { ChecksPanelCommentResolutionState } from './use-checks-panel-comme
 import type { ChecksPanelComposerState } from '../review-actions/use-checks-panel-composer-state'
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import { checksPanelAsyncResultKey } from '../refresh/checks-panel-async-result-key'
+import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
+import { addGiteaPanelComment, replyGiteaPanelComment } from './gitea-comment-actions'
 import { isMutablePRConversationComment } from '../../../../../../shared/github/comments/pr-comment-mutability'
 import type {
   GitHubReactionContent,
@@ -42,10 +44,14 @@ type ChecksPanelCommentMutationsInput = Pick<
 > &
   Pick<ChecksPanelCommentResolutionState, 'commentsDisabledReason'> &
   Pick<ChecksPanelComposerState, 'isCurrentAsyncResult'> &
-  Pick<ChecksPanelContextState, 'pr' | 'prCacheKey' | 'prNumber'>
+  Pick<
+    ChecksPanelContextState,
+    'activeGiteaReview' | 'hostedReviewCacheKey' | 'pr' | 'prCacheKey' | 'prNumber'
+  >
 
 export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutationsInput) {
   const {
+    activeGiteaReview,
     activeWorktree,
     addPRConversationComment,
     addPRReviewCommentReply,
@@ -53,6 +59,7 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
     commentsDisabledReason,
     commentsRef,
     confirm,
+    hostedReviewCacheKey,
     isCurrentAsyncResult,
     pr,
     prCacheKey,
@@ -61,18 +68,35 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
     setComments,
     setPRCommentReaction
   } = model
+  const githubRequestKey = useCallback(
+    (number: number, prRepo: PRInfo['prRepo'], headSha: string | undefined): string =>
+      checksPanelAsyncResultKey(prCacheKey, branch, number, prRepo, headSha),
+    [prCacheKey, branch]
+  )
   const handleAddPRComment = useCallback(
     async (body: string) => {
+      if (activeGiteaReview && repo) {
+        const { result, requestKey } = await addGiteaPanelComment({
+          repo,
+          review: activeGiteaReview,
+          hostedReviewCacheKey,
+          branch,
+          body
+        })
+        if (!isCurrentAsyncResult(requestKey)) {
+          return result.ok ? { ok: true as const } : result
+        }
+        if (!result.ok) {
+          toast.error(codeHostErrorText(result))
+          return result
+        }
+        setComments((prev) => mergePRCommentIntoList(prev, result.comment))
+        return { ok: true as const }
+      }
       if (!repo || !prNumber || !pr?.prRepo) {
         return { ok: false as const, error: commentsDisabledReason ?? 'Commenting unavailable.' }
       }
-      const requestKey = checksPanelAsyncResultKey(
-        prCacheKey,
-        branch,
-        prNumber,
-        pr.prRepo,
-        pr.headSha
-      )
+      const requestKey = githubRequestKey(prNumber, pr.prRepo, pr.headSha)
       let repoOwnerExecutionHostId: string
       try {
         repoOwnerExecutionHostId = forgeOwnerHostIdForWorkspace(repo, activeWorktree)
@@ -99,11 +123,13 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
     [
       activeWorktree,
       addPRConversationComment,
+      activeGiteaReview,
       branch,
       commentsDisabledReason,
+      githubRequestKey,
+      hostedReviewCacheKey,
       isCurrentAsyncResult,
       pr,
-      prCacheKey,
       prNumber,
       repo,
       setComments
@@ -115,13 +141,7 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
       if (!repo || !prNumber || !pr?.prRepo || !isMutablePRConversationComment(comment)) {
         return false
       }
-      const requestKey = checksPanelAsyncResultKey(
-        prCacheKey,
-        branch,
-        prNumber,
-        pr.prRepo,
-        pr.headSha
-      )
+      const requestKey = githubRequestKey(prNumber, pr.prRepo, pr.headSha)
       const result = await gitHubSlugApiForWorkspace(repo, activeWorktree)
         .updateIssueCommentBySlug({
           owner: pr.prRepo.owner,
@@ -147,7 +167,7 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
       )
       return true
     },
-    [activeWorktree, branch, isCurrentAsyncResult, pr, prCacheKey, prNumber, repo, setComments]
+    [activeWorktree, githubRequestKey, isCurrentAsyncResult, pr, prNumber, repo, setComments]
   )
 
   const handleDeleteComment = useCallback(
@@ -167,13 +187,7 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
       if (!confirmed) {
         return
       }
-      const requestKey = checksPanelAsyncResultKey(
-        prCacheKey,
-        branch,
-        prNumber,
-        pr.prRepo,
-        pr.headSha
-      )
+      const requestKey = githubRequestKey(prNumber, pr.prRepo, pr.headSha)
       const result = await gitHubSlugApiForWorkspace(repo, activeWorktree)
         .deleteIssueCommentBySlug({
           owner: pr.prRepo.owner,
@@ -197,11 +211,10 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
     },
     [
       activeWorktree,
-      branch,
       confirm,
+      githubRequestKey,
       isCurrentAsyncResult,
       pr,
-      prCacheKey,
       prNumber,
       repo,
       setComments
@@ -218,13 +231,7 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
       if (!repo || !prNumber || !pr?.prRepo || !reactionSubjectId) {
         return false
       }
-      const requestKey = checksPanelAsyncResultKey(
-        prCacheKey,
-        branch,
-        prNumber,
-        pr.prRepo,
-        pr.headSha
-      )
+      const requestKey = githubRequestKey(prNumber, pr.prRepo, pr.headSha)
       const previousReaction = comment.reactions?.find((reaction) => reaction.content === content)
       let optimisticApplied = false
       let ok: boolean
@@ -258,10 +265,9 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
     },
     [
       activeWorktree,
-      branch,
+      githubRequestKey,
       isCurrentAsyncResult,
       pr,
-      prCacheKey,
       prNumber,
       repo,
       setPRCommentReaction,
@@ -272,16 +278,31 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
   const handleReplyToComment = useCallback(
     async (comment: PRComment, body: string, options: { notifyOnFailure?: boolean } = {}) => {
       const notifyOnFailure = options.notifyOnFailure !== false
+      if (activeGiteaReview && repo) {
+        const { result, requestKey } = await replyGiteaPanelComment({
+          repo,
+          review: activeGiteaReview,
+          hostedReviewCacheKey,
+          branch,
+          author: comment.author,
+          body
+        })
+        if (!isCurrentAsyncResult(requestKey)) {
+          return result.ok ? { ok: true as const } : result
+        }
+        if (!result.ok) {
+          if (notifyOnFailure) {
+            toast.error(codeHostErrorText(result))
+          }
+          return result
+        }
+        setComments((prev) => mergePRCommentIntoList(prev, result.comment))
+        return { ok: true as const }
+      }
       if (!repo || !prNumber || !pr?.prRepo) {
         return { ok: false as const, error: commentsDisabledReason ?? 'Commenting unavailable.' }
       }
-      const requestKey = checksPanelAsyncResultKey(
-        prCacheKey,
-        branch,
-        prNumber,
-        pr.prRepo,
-        pr.headSha
-      )
+      const requestKey = githubRequestKey(prNumber, pr.prRepo, pr.headSha)
       // Prefer nested replies for review comments; GitHub conversation comments support only top-level posts.
       const parentThreadId =
         resolvePRReviewReplyThreadId({
@@ -338,13 +359,15 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
     },
     [
       activeWorktree,
+      activeGiteaReview,
       addPRConversationComment,
       addPRReviewCommentReply,
       branch,
       commentsDisabledReason,
+      githubRequestKey,
+      hostedReviewCacheKey,
       isCurrentAsyncResult,
       pr,
-      prCacheKey,
       prNumber,
       repo,
       setComments,

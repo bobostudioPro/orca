@@ -309,7 +309,6 @@ export abstract class OrcaRuntimeWithStateFields extends OrcaRuntimeWithBotSessi
     registerConptyDa1OverrideInstaller((ptyId) => this.ensureNativeWindowsConptyDa1Override(ptyId))
     // Apply renderer changes to live emulators too: cursor query parity and per-PTY OSC color reset.
     installRuntimeTerminalViewAttributes(() => this.headlessTerminals.values())
-
     // Conflict previews and create refreshes must queue through one fetch owner.
     setPRConflictSummaryRemoteFetches(this.remoteFetches)
   }

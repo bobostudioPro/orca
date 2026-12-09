@@ -95,8 +95,9 @@ export function reviewCopy(provider: HostedReviewProvider): {
     return {
       shortLabel: 'PR',
       reviewLabel: 'pull request',
-      providerName: 'Gitea',
-      authInstruction: 'Set ORCA_GITEA_TOKEN and Gitea server URL in Settings > Integrations'
+      providerName: 'Gitea / Forgejo',
+      authInstruction:
+        'Connect Gitea / Forgejo in Settings > Integrations, or set ORCA_GITEA_TOKEN and ORCA_GITEA_API_BASE_URL'
     }
   }
   if (provider === 'bitbucket') {

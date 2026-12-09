@@ -16868,7 +16868,6 @@
                 "conflictsBlockThisPr": "Конфликты блокируют этот PR",
                 "copyComment": "Копировать комментарий",
                 "sendComment": "Отправить",
-                "commentingRequiresGitHubPrTarget": "Для комментирования нужен целевой репозиторий PR на GitHub.",
                 "selectWorkspaceBeforeAiAction": "Выберите рабочее пространство перед запуском действия ИИ.",
                 "operation": {
                   "rebase": "Перебазирование",

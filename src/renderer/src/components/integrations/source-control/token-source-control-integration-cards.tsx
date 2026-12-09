@@ -1,6 +1,15 @@
-import { ExternalLink, GitPullRequestArrow } from 'lucide-react'
+import { ExternalLink, GitPullRequestArrow, LoaderCircle, Unlink } from 'lucide-react'
 import { Trans } from 'react-i18next'
+import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { useMountedRef } from '@/hooks/useMountedRef'
+import type { GiteaConnectionStatus } from '../../../../../shared/gitea/gitea-credentials'
+import {
+  giteaCredentialStatus,
+  giteaDisconnect
+} from '@/runtime/source-control/gitea/runtime-gitea-credentials-client'
+import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
+import { GiteaCredentialsDialog } from './gitea-credentials-dialog'
 import {
   IntegrationCardDetails,
   IntegrationCardShell
@@ -158,18 +167,72 @@ export function GiteaIntegrationCard(): React.JSX.Element {
     : target.kind === 'environment'
       ? `environment:${target.environmentId}`
       : 'local'
+  const mountedRef = useMountedRef()
+  const [connection, setConnection] = useState<GiteaConnectionStatus | null>(null)
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [disconnecting, setDisconnecting] = useState(false)
+  const [disconnectError, setDisconnectError] = useState<string | null>(null)
+  const loadConnection = useCallback(async () => {
+    if (!target) {
+      return
+    }
+    try {
+      const next = await giteaCredentialStatus(target)
+      if (mountedRef.current) {
+        setConnection(next)
+      }
+    } catch {
+      if (mountedRef.current) {
+        setConnection(null)
+      }
+    }
+  }, [mountedRef, target])
+  useEffect(() => {
+    void loadConnection()
+  }, [loadConnection])
+  const envManaged = connection?.source === 'environment'
+  const storedCredential = connection?.source === 'stored'
+  const account = connection?.account ?? statuses.giteaAccount
+  const reloadCardState = (): void => {
+    void loadConnection()
+    refresh()
+  }
+  const handleDisconnect = async (): Promise<void> => {
+    if (!target) {
+      return
+    }
+    setDisconnecting(true)
+    setDisconnectError(null)
+    try {
+      await giteaDisconnect(target)
+    } catch (error) {
+      if (mountedRef.current) {
+        setDisconnectError(
+          readIpcErrorMessage(error) ??
+            t(
+              'auto.components.settings.gitea.integration.card.disconnectFailed',
+              'Could not remove the saved Gitea / Forgejo credential.'
+            )
+        )
+      }
+    }
+    if (mountedRef.current) {
+      setDisconnecting(false)
+    }
+    reloadCardState()
+  }
 
   return (
     <IntegrationCardShell
       icon={<GitPullRequestArrow className="size-5" />}
-      name="Gitea"
+      name="Gitea / Forgejo"
       description={
         configured
-          ? statuses.giteaAccount
+          ? account
             ? t(
                 'auto.components.settings.token.source.control.integration.cards.0b5242f8a2',
                 '{{value0}} · Pull requests and commit statuses',
-                { value0: statuses.giteaAccount }
+                { value0: account }
               )
             : statuses.giteaBaseUrl
               ? t(
@@ -183,7 +246,7 @@ export function GiteaIntegrationCard(): React.JSX.Element {
                 )
           : t(
               'auto.components.settings.token.source.control.integration.cards.05863d2599',
-              'Pull requests and commit statuses via the Gitea REST API.'
+              'Pull requests and commit statuses via the Gitea / Forgejo REST API.'
             )
       }
       checking={status === 'checking'}
@@ -191,12 +254,25 @@ export function GiteaIntegrationCard(): React.JSX.Element {
       statusLabel={tokenProviderStatusLabel(
         {
           configured,
-          hasAccount: Boolean(statuses.giteaAccount),
+          hasAccount: Boolean(account),
           status,
           optional: true
         },
         t
       )}
+      actions={
+        status !== 'checking' && !envManaged && target ? (
+          <Button
+            variant={storedCredential ? 'outline' : 'default'}
+            size="sm"
+            onClick={() => setDialogOpen(true)}
+          >
+            {storedCredential
+              ? t('auto.components.settings.gitea.integration.card.edit', 'Edit credentials')
+              : t('auto.components.settings.gitea.integration.card.connect', 'Connect')}
+          </Button>
+        ) : null
+      }
     >
       {status !== 'checking' && configured ? (
         <IntegrationCardDetails>
@@ -214,7 +290,7 @@ export function GiteaIntegrationCard(): React.JSX.Element {
             {status === 'unavailable' ? (
               t(
                 'auto.components.settings.token.source.control.integration.cards.0613928cb3',
-                'Gitea status is not available in this runtime yet.'
+                'Gitea / Forgejo status is not available in this runtime yet.'
               )
             ) : status === 'not-configured' ? (
               <Trans
@@ -223,12 +299,12 @@ export function GiteaIntegrationCard(): React.JSX.Element {
                   statuses.giteaTokenConfigured && !statuses.giteaBaseUrl
                     ? t(
                         'settings.integrations.gitea.tokenNeedsServerUrlMessage',
-                        '<tokenEnv>{{tokenEnv}}</tokenEnv> is set. Enter your Gitea server URL below (or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>) so Orca only sends your token to your Gitea host.',
+                        '<tokenEnv>{{tokenEnv}}</tokenEnv> is set. Enter your Gitea / Forgejo server URL below (or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>) so Orca only sends your token to your Gitea / Forgejo host.',
                         GITEA_ENV_NAMES
                       )
                     : t(
                         'settings.integrations.gitea.configureServerUrlMessage',
-                        'Public repositories are detected from their git remote. Set <tokenEnv>{{tokenEnv}}</tokenEnv> and enter your Gitea server URL below (or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>) for private repositories.',
+                        'Public repositories are detected from their git remote. Set <tokenEnv>{{tokenEnv}}</tokenEnv> and enter your Gitea / Forgejo server URL below (or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>) for private repositories.',
                         GITEA_ENV_NAMES
                       )
                 }
@@ -238,7 +314,7 @@ export function GiteaIntegrationCard(): React.JSX.Element {
             ) : (
               t(
                 'auto.components.settings.token.source.control.integration.cards.19fb419c12',
-                'Gitea credentials are configured but could not authenticate. Check the token, API base URL, and repository permissions, then restart Orca if environment variables changed.'
+                'Gitea / Forgejo credentials are configured but could not authenticate. Check the token, server URL, and repository permissions, then restart Orca if environment variables changed.'
               )
             )}
           </p>
@@ -264,7 +340,7 @@ export function GiteaIntegrationCard(): React.JSX.Element {
                 'Learn more'
               )}
             </Button>
-            <Button variant="ghost" size="sm" onClick={refresh}>
+            <Button variant="ghost" size="sm" onClick={reloadCardState}>
               {t(
                 'auto.components.settings.token.source.control.integration.cards.793a06e899',
                 'Re-check'
@@ -272,6 +348,50 @@ export function GiteaIntegrationCard(): React.JSX.Element {
             </Button>
           </div>
         </IntegrationCardDetails>
+      ) : null}
+      {storedCredential ? (
+        <IntegrationCardDetails>
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-foreground">
+                {account ??
+                  t(
+                    'auto.components.settings.gitea.integration.card.fallbackName',
+                    'Gitea / Forgejo'
+                  )}
+              </p>
+              {connection?.baseUrl ? (
+                <p className="truncate text-xs text-muted-foreground">{connection.baseUrl}</p>
+              ) : null}
+            </div>
+            <button
+              onClick={() => void handleDisconnect()}
+              disabled={disconnecting}
+              aria-label={t(
+                'auto.components.settings.gitea.integration.card.disconnect',
+                'Disconnect Gitea / Forgejo'
+              )}
+              className="rounded-md p-1 text-muted-foreground/50 transition-colors hover:text-destructive"
+            >
+              {disconnecting ? (
+                <LoaderCircle className="size-3.5 animate-spin" />
+              ) : (
+                <Unlink className="size-3.5" />
+              )}
+            </button>
+          </div>
+          {disconnectError ? <p className="text-xs text-destructive">{disconnectError}</p> : null}
+        </IntegrationCardDetails>
+      ) : null}
+      {target && dialogOpen ? (
+        <GiteaCredentialsDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          initialBaseUrl={connection?.baseUrl ?? statuses.giteaBaseUrl}
+          environmentManaged={envManaged}
+          target={target}
+          onConnected={reloadCardState}
+        />
       ) : null}
     </IntegrationCardShell>
   )

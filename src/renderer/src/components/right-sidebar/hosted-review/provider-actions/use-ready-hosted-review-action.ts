@@ -6,6 +6,7 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { translate } from '@/i18n/i18n'
 import { markGitHubHostedReviewReadyForReview } from './hosted-review-github-actions'
 import { markGitLabHostedReviewReadyForReview } from './hosted-review-gitlab-actions'
+import { markGiteaHostedReviewReadyForReview } from './hosted-review-gitea-actions'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
 export function useReadyHostedReviewAction({
@@ -14,6 +15,7 @@ export function useReadyHostedReviewAction({
   githubPR,
   repo,
   isGitLab,
+  isGitea,
   shortLabel,
   reviewLabel,
   onRefreshReview,
@@ -24,6 +26,7 @@ export function useReadyHostedReviewAction({
   githubPR?: PRInfo | null
   repo: Repo
   isGitLab: boolean
+  isGitea: boolean
   shortLabel: string
   reviewLabel: string
   onRefreshReview: () => Promise<void>
@@ -46,11 +49,16 @@ export function useReadyHostedReviewAction({
             mrNumber: reviewNumber,
             projectRef: gitlabProject
           })
-        : await markGitHubHostedReviewReadyForReview({
-            repo,
-            prNumber: reviewNumber,
-            prRepo: githubPR?.prRepo ?? null
-          })
+        : isGitea
+          ? await markGiteaHostedReviewReadyForReview({
+              repo,
+              prNumber: reviewNumber
+            })
+          : await markGitHubHostedReviewReadyForReview({
+              repo,
+              prNumber: reviewNumber,
+              prRepo: githubPR?.prRepo ?? null
+            })
       if (!result.ok) {
         const message = codeHostErrorText(result)
         setActionError(message)
@@ -83,6 +91,7 @@ export function useReadyHostedReviewAction({
     githubPR?.prRepo,
     gitlabProject,
     isGitLab,
+    isGitea,
     onRefreshReview,
     readying,
     repo,

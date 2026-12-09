@@ -15189,7 +15189,6 @@
                 "conflictsBlockThisPr": "충돌로 인해 이 PR이 차단됨",
                 "copyComment": "댓글 복사",
                 "sendComment": "보내기",
-                "commentingRequiresGitHubPrTarget": "댓글을 작성하려면 GitHub PR의 대상 저장소가 필요합니다.",
                 "selectWorkspaceBeforeAiAction": "AI 작업을 실행하기 전에 워크스페이스를 선택하세요.",
                 "operation": {
                   "rebase": "리베이스",

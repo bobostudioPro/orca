@@ -15,6 +15,8 @@ export type PRCheckDetail = {
     | 'action_required'
     | null
   url: string | null
+  // Gitea/Forgejo commit statuses carry a human description that GitHub checks do not.
+  description?: string
   // Provider ISO times for when this check ran; absent when the host or read path has none.
   startedAt?: string
   completedAt?: string

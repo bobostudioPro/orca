@@ -39,6 +39,14 @@ export const ANTIGRAVITY_HEADLESS_GENERATION_UPDATE_REQUIRED_MESSAGE =
   'This remote Orca server does not support Antigravity text generation. Update the remote server or choose another Source Control AI agent.'
 // Older servers lack bitbucket.connect; clients refuse rather than save the credential on the wrong machine.
 export const BITBUCKET_CREDENTIALS_RUNTIME_CAPABILITY = 'bitbucket.credentials.v1' as const
+// Older servers lack gitea.workItemDetails and the gitea.* mutations.
+export const GITEA_HOSTED_REVIEW_RUNTIME_CAPABILITY = 'gitea.hostedReview.v1' as const
+export const GITEA_HOSTED_REVIEW_UPDATE_REQUIRED_MESSAGE =
+  'Gitea / Forgejo pull request details require a newer Orca server. Update the server and try again.'
+// Older servers lack gitea.listPRs/listIssues/prChecks.
+export const GITEA_TASK_LIST_RUNTIME_CAPABILITY = 'gitea.taskList.v1' as const
+export const GITEA_TASK_LIST_UPDATE_REQUIRED_MESSAGE =
+  'Gitea / Forgejo task lists require a newer Orca server. Update the server and try again.'
 
 export const SOURCE_CONTROL_RUNTIME_CAPABILITIES = [
   GIT_HISTORY_REFS_CAPABILITY,
@@ -55,5 +63,7 @@ export const SOURCE_CONTROL_RUNTIME_CAPABILITIES = [
   MOBILE_GITHUB_MARK_PR_DRAFT_RUNTIME_CAPABILITY,
   GITLAB_READY_FOR_REVIEW_RUNTIME_CAPABILITY,
   GITLAB_MR_INVOLVEMENT_RUNTIME_CAPABILITY,
-  BITBUCKET_CREDENTIALS_RUNTIME_CAPABILITY
+  BITBUCKET_CREDENTIALS_RUNTIME_CAPABILITY,
+  GITEA_HOSTED_REVIEW_RUNTIME_CAPABILITY,
+  GITEA_TASK_LIST_RUNTIME_CAPABILITY
 ] as const

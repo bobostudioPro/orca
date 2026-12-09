@@ -970,6 +970,16 @@ import {
   GitTaskFolderMemberDiff
 } from './source-control/git-task-folder-params'
 import {
+  GiteaAddPRCommentParams,
+  GiteaConnectParams,
+  GiteaListIssuesParams,
+  GiteaMergePRParams,
+  GiteaPRChecksParams,
+  GiteaPRFilesParams,
+  GiteaUpdatePRParams,
+  GiteaWorkItemDetailsParams
+} from './source-control/gitea-params'
+import {
   AddIssueComment,
   AddMRComment,
   AddMRInlineComment,
@@ -1862,6 +1872,17 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.undoLocalBaseBranchSync': GitLocalBaseBranchSyncOperation,
   'git.unstage': GitFilePath,
   'git.upstreamStatus': GitTargetedRemote,
+  'gitea.addPRComment': GiteaAddPRCommentParams,
+  'gitea.connect': GiteaConnectParams,
+  'gitea.disconnect': null,
+  'gitea.listIssues': GiteaListIssuesParams,
+  'gitea.listPRs': GiteaListIssuesParams,
+  'gitea.mergePR': GiteaMergePRParams,
+  'gitea.prChecks': GiteaPRChecksParams,
+  'gitea.prFiles': GiteaPRFilesParams,
+  'gitea.status': null,
+  'gitea.updatePR': GiteaUpdatePRParams,
+  'gitea.workItemDetails': GiteaWorkItemDetailsParams,
   'github.addIssueComment': IssueComment,
   'github.addPRReviewComment': PRReviewComment,
   'github.addPRReviewCommentReply': PRReviewCommentReply,

@@ -15053,7 +15053,6 @@
                 "conflictsBlockThisPr": "競合によりこの PR がブロックされています",
                 "copyComment": "コメントをコピー",
                 "sendComment": "送信",
-                "commentingRequiresGitHubPrTarget": "コメントするには、GitHub PR の対象リポジトリが必要です。",
                 "selectWorkspaceBeforeAiAction": "AI 操作を開始する前に、ワークスペースを選択してください。",
                 "operation": {
                   "rebase": "リベース",

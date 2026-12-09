@@ -4,7 +4,10 @@ import { checksPanelAsyncResultKey } from '../refresh/checks-panel-async-result-
 import { loadGitLabJobLogDetails } from '@/runtime/repository-gitlab/gitlab-job-trace-client'
 import { checksPanelLoadErrorMessage } from './checks-panel-forge-owner'
 import { forgeOwnerHostIdForWorkspace } from '@/runtime/source-control/forge/forge-credential-target'
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
+import type {
+  PRCheckDetail,
+  PRCheckRunDetails
+} from '../../../../../../shared/github/checks/check-types'
 import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
 
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
@@ -13,7 +16,7 @@ import type { ChecksPanelComposerState } from '../review-actions/use-checks-pane
 
 type ChecksPanelReviewDataInput = Pick<
   ChecksPanelContextState,
-  'activeGitLabReview' | 'pr' | 'prCacheKey' | 'prNumber'
+  'activeGitLabReview' | 'activeGiteaReview' | 'pr' | 'prCacheKey' | 'prNumber'
 > &
   Pick<
     ChecksPanelControllerState,
@@ -33,6 +36,7 @@ type ChecksPanelReviewDataInput = Pick<
 export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   const {
     activeGitLabReview,
+    activeGiteaReview,
     branch,
     fetchPRCheckDetails,
     fetchPRComments,
@@ -136,6 +140,24 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
           projectRef: gitLabProjectRefRef.current
         })
       }
+      if (activeGiteaReview) {
+        // Gitea/Forgejo commit statuses expose a description and an external link, not a log API.
+        const details: PRCheckRunDetails = {
+          name: check.name,
+          status: check.status,
+          conclusion: check.conclusion,
+          url: check.url,
+          detailsUrl: check.url,
+          startedAt: check.startedAt ?? null,
+          completedAt: check.completedAt ?? null,
+          title: check.description ?? check.name,
+          summary: check.description ?? null,
+          text: null,
+          annotations: [],
+          jobs: []
+        }
+        return Promise.resolve(details)
+      }
       return fetchPRCheckDetails(
         repo.path,
         {
@@ -148,7 +170,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
         { repoId: repo.id, repoOwnerExecutionHostId: getRepoExecutionHostId(repo) }
       )
     },
-    [fetchPRCheckDetails, pr?.prRepo, repo, activeWorktree, gitLabProjectRefRef]
+    [fetchPRCheckDetails, pr?.prRepo, repo, activeWorktree, gitLabProjectRefRef, activeGiteaReview]
   )
 
   // GitHub comments reset only when the read below would read something else; each such change
@@ -156,14 +178,16 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   // No head SHA: a push keeps the same comments, and resetting them drops open replies and edits.
   const commentsReadIdentity = activeGitLabReview
     ? 'gitlab'
-    : JSON.stringify([
-        repo ? getRepoExecutionHostId(repo) : null,
-        checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo)
-      ])
+    : activeGiteaReview
+      ? 'gitea'
+      : JSON.stringify([
+          repo ? getRepoExecutionHostId(repo) : null,
+          checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo)
+        ])
   const [readCommentsIdentity, setReadCommentsIdentity] = useState(commentsReadIdentity)
   if (readCommentsIdentity !== commentsReadIdentity) {
     setReadCommentsIdentity(commentsReadIdentity)
-    if (!activeGitLabReview) {
+    if (!activeGitLabReview && !activeGiteaReview) {
       setComments(undefined)
       setCommentsLoading(false)
     }
@@ -173,7 +197,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   const getGitLabProjectRef = useCallback(() => gitLabProjectRefRef.current, [gitLabProjectRefRef])
 
   useEffect(() => {
-    if (activeGitLabReview) {
+    if (activeGitLabReview || activeGiteaReview) {
       return
     }
     if (!repo || !prNumber) {
@@ -216,6 +240,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
     }
   }, [
     activeGitLabReview,
+    activeGiteaReview,
     repo,
     prNumber,
     pr?.headSha,
@@ -230,7 +255,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   ])
 
   useEffect(() => {
-    if (activeGitLabReview || !repo || !prNumber || !isPanelVisible) {
+    if (activeGitLabReview || activeGiteaReview || !repo || !prNumber || !isPanelVisible) {
       return undefined
     }
     return window.api.gh.onWorkItemMutated((payload) => {
@@ -241,7 +266,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
       }
       void fetchComments({ force: true, userRefresh: true })
     })
-  }, [activeGitLabReview, fetchComments, isPanelVisible, prNumber, repo])
+  }, [activeGitLabReview, activeGiteaReview, fetchComments, isPanelVisible, prNumber, repo])
   return { fetchComments, handleLoadCheckDetails, getGitLabProjectRef }
 }
 

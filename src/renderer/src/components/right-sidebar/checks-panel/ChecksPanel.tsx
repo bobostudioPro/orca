@@ -70,7 +70,9 @@ export default function ChecksPanel(): React.JSX.Element {
     (model.activeReview?.provider === 'github' && model.prRefreshState?.status === 'error'
       ? getChecksPanelRefreshErrorBannerLine(model.prRefreshState.errorType, t)
       : null) ?? model.manualRefreshError
-  const canReadDetails = Boolean(model.repo && (model.prNumber || model.activeGitLabReview))
+  const canReadDetails = Boolean(
+    model.repo && (model.prNumber || model.activeGitLabReview || model.activeGiteaReview)
+  )
   const canShowLoading =
     showActive &&
     model.isPanelVisible &&

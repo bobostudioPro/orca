@@ -24,6 +24,7 @@ import {
 import { runWorktreeDelete } from '../../../sidebar/workspace-actions/deletion/delete-worktree-flow'
 import { getDeleteStateForWorktreeHost } from '../../../sidebar/workspace-actions/deletion/worktree-delete-state-host-match'
 import { presentGitLabMRMergeState } from './gitlab-mr-merge-state'
+import { presentGiteaPRMergeState } from './gitea-pr-merge-state'
 import {
   ClosedReviewActions,
   DraftReviewActions,
@@ -38,7 +39,10 @@ import {
 } from '../../right-sidebar-primary-action-layout'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
-import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
+import {
+  localizedHostedReviewCopy,
+  resolveSupportedHostedReviewCopyProvider
+} from '@/i18n/hosted-review-localized-copy'
 import { getGitHubPRStackMergeBlocker, getGitHubPRStackMergeScope } from './github-pr-stack-merge'
 
 export default function HostedReviewActions({
@@ -60,7 +64,11 @@ export default function HostedReviewActions({
     (s) => getDeleteStateForWorktreeHost(worktree, s.deleteStateByWorktreeId)?.isDeleting ?? false
   )
   const isGitLab = review.provider === 'gitlab'
-  const { shortLabel, reviewLabel } = localizedHostedReviewCopy(isGitLab ? 'gitlab' : 'github', t)
+  const isGitea = review.provider === 'gitea'
+  const { shortLabel, reviewLabel } = localizedHostedReviewCopy(
+    resolveSupportedHostedReviewCopyProvider(review.provider),
+    t
+  )
   const stackMergeScope = useMemo(
     () => (githubPR?.stack ? getGitHubPRStackMergeScope(githubPR.stack, review.number) : null),
     [githubPR?.stack, review.number]
@@ -86,6 +94,9 @@ export default function HostedReviewActions({
   const mergePresentation = useMemo(() => {
     if (isGitLab) {
       return { ...presentGitLabMRMergeState(review, t), autoMergeAction: null }
+    }
+    if (isGitea) {
+      return { ...presentGiteaPRMergeState(review, t), autoMergeAction: null }
     }
     const presentation = presentGitHubPRMergeState(
       {
@@ -140,8 +151,14 @@ export default function HostedReviewActions({
     t
   ])
   const mergeMethods = useMemo(
-    () => resolveGitHubPRMergeMethods(isGitLab ? null : (githubPR?.mergeMethodSettings ?? null)),
-    [githubPR?.mergeMethodSettings, isGitLab]
+    () =>
+      isGitea
+        ? {
+            defaultMethod: 'merge' as const,
+            methods: ['merge', 'squash', 'rebase'] as const
+          }
+        : resolveGitHubPRMergeMethods(isGitLab ? null : (githubPR?.mergeMethodSettings ?? null)),
+    [githubPR?.mergeMethodSettings, isGitLab, isGitea]
   )
   const {
     merging,
@@ -158,6 +175,7 @@ export default function HostedReviewActions({
     githubPR,
     repo,
     isGitLab,
+    isGitea,
     shortLabel,
     reviewLabel,
     defaultMergeMethod: mergeMethods.defaultMethod,
@@ -178,7 +196,10 @@ export default function HostedReviewActions({
     runWorktreeDelete(worktree.id, worktree.hostId ? { expectedHostId: worktree.hostId } : {})
   }, [worktree.hostId, worktree.id])
 
-  if (review.state === 'draft' && (review.provider === 'github' || review.provider === 'gitlab')) {
+  if (
+    review.state === 'draft' &&
+    (review.provider === 'github' || review.provider === 'gitlab' || review.provider === 'gitea')
+  ) {
     return (
       <DraftReviewActions
         shortLabel={shortLabel}

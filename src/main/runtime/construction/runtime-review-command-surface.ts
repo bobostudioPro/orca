@@ -4,9 +4,11 @@ import type { RuntimeGitHubReviewMutationCommands } from '../integrations/github
 import type { RuntimeGitHubReviewQueryCommands } from '../integrations/github/runtime-github-review-query-commands'
 import type { RuntimeGitLabMutationCommands } from '../integrations/gitlab/runtime-gitlab-mutation-commands'
 import type { RuntimeGitLabQueryCommands } from '../integrations/gitlab/runtime-gitlab-query-commands'
+import type { RuntimeGiteaCommands } from '../integrations/gitea/runtime-gitea-commands'
 
 type GitLabQueryName = Exclude<keyof RuntimeGitLabQueryCommands, 'constructor'>
 type GitLabMutationName = Exclude<keyof RuntimeGitLabMutationCommands, 'constructor'>
+type GiteaName = Exclude<keyof RuntimeGiteaCommands, 'constructor'>
 type GitHubProjectName = Exclude<keyof RuntimeGitHubProjectCommands, 'constructor'>
 type GitHubReviewQueryName =
   | 'getRepoIssue'
@@ -36,8 +38,11 @@ type GitHubIssueCommentName =
   | 'addRepoPRReviewComment'
   | 'addRepoPRReviewCommentReply'
 
-export type RuntimeReviewCommandSurface = {} & Pick<RuntimeGitLabQueryCommands, GitLabQueryName> &
+export type RuntimeReviewCommandSurface = {
+  readonly giteaCommands: Pick<RuntimeGiteaCommands, GiteaName>
+} & Pick<RuntimeGitLabQueryCommands, GitLabQueryName> &
   Pick<RuntimeGitLabMutationCommands, GitLabMutationName> &
+  Pick<RuntimeGiteaCommands, GiteaName> &
   Pick<RuntimeGitHubReviewQueryCommands, GitHubReviewQueryName> &
   Pick<RuntimeGitHubReviewMutationCommands, GitHubReviewMutationName> &
   Pick<RuntimeGitHubIssueCommentCommands, GitHubIssueCommentName> &
@@ -58,6 +63,7 @@ export function installRuntimeReviewCommandSurface(
 ): void {
   const glq = owners.gitLabQueries
   const glm = owners.gitLabMutations
+  const gt = target.giteaCommands
   const ghq = owners.gitHubReviewQueries
   const ghm = owners.gitHubReviewMutations
   const comments = owners.gitHubIssueComments
@@ -85,6 +91,13 @@ export function installRuntimeReviewCommandSurface(
     updateGitLabRepoMRState: glm.updateGitLabRepoMRState.bind(glm),
     updateGitLabRepoMR: glm.updateGitLabRepoMR.bind(glm),
     updateGitLabRepoMRReviewers: glm.updateGitLabRepoMRReviewers.bind(glm),
+    getGiteaRepoWorkItemDetails: gt.getGiteaRepoWorkItemDetails.bind(gt),
+    listGiteaRepoPRs: gt.listGiteaRepoPRs.bind(gt),
+    listGiteaRepoIssues: gt.listGiteaRepoIssues.bind(gt),
+    getGiteaRepoPRChecks: gt.getGiteaRepoPRChecks.bind(gt),
+    mergeGiteaRepoPR: gt.mergeGiteaRepoPR.bind(gt),
+    updateGiteaRepoPR: gt.updateGiteaRepoPR.bind(gt),
+    addGiteaRepoPRComment: gt.addGiteaRepoPRComment.bind(gt),
     getRepoIssue: ghq.getRepoIssue.bind(ghq),
     getRepoPRChecks: ghq.getRepoPRChecks.bind(ghq),
     getRepoPRCheckDetails: ghq.getRepoPRCheckDetails.bind(ghq),

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Github, Gitlab, LayoutGrid, List } from 'lucide-react'
+import { Github, Gitlab, GitPullRequestArrow, LayoutGrid, List } from 'lucide-react'
 
 import { JiraIcon } from '@/components/icons/JiraIcon'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
@@ -22,6 +22,8 @@ import type { TaskViewPresetId } from '../../../../shared/ui-chrome/ui-chrome-ty
 
 export type GitLabTaskFilter = 'opened' | 'merged' | 'closed' | 'all'
 export type GitLabIssueFilter = 'opened' | 'assigned-to-me'
+export type GiteaTaskFilter = 'open' | 'closed' | 'all'
+export type GiteaTaskViewKind = 'prs' | 'issues'
 
 export type TaskQueryPreset = {
   id: TaskViewPresetId
@@ -136,6 +138,11 @@ export const getSourceOptions = createLocalizedCatalog((): SourceOption[] => [
     Icon: ({ className }) => <Gitlab className={className} />
   },
   {
+    id: 'gitea',
+    label: translate('auto.components.TaskPage.giteaSourceLabel', 'Gitea / Forgejo'),
+    Icon: ({ className }) => <GitPullRequestArrow className={className} />
+  },
+  {
     id: 'linear',
     label: translate('auto.components.TaskPage.8675cd6188', 'Linear'),
     Icon: ({ className }) => <LinearIcon className={className} />
@@ -146,6 +153,21 @@ export const getSourceOptions = createLocalizedCatalog((): SourceOption[] => [
     Icon: ({ className }) => <JiraIcon className={className} />
   }
 ])
+
+export const getGiteaViewOptions = createLocalizedCatalog(
+  (): { id: GiteaTaskViewKind; label: string }[] => [
+    { id: 'prs', label: translate('auto.components.TaskPage.137e2a8a01', 'PRs') },
+    { id: 'issues', label: translate('auto.components.TaskPage.dfc0c79bd8', 'Issues') }
+  ]
+)
+
+export const getGiteaFilters = createLocalizedCatalog(
+  (): { id: GiteaTaskFilter; label: string }[] => [
+    { id: 'open', label: translate('auto.components.TaskPage.giteaOpenFilter', 'Open') },
+    { id: 'closed', label: translate('auto.components.TaskPage.d09bf34db7', 'Closed') },
+    { id: 'all', label: translate('auto.components.TaskPage.c2268a9982', 'All') }
+  ]
+)
 
 export const getJiraPresets = createLocalizedCatalog((): JiraPreset[] => [
   { id: 'assigned', label: translate('auto.components.TaskPage.1301d376f1', 'Assigned') },

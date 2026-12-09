@@ -15831,7 +15831,6 @@
                 "conflictsBlockThisPr": "Des conflits bloquent cette PR",
                 "copyComment": "Copier le commentaire",
                 "sendComment": "Envoyer",
-                "commentingRequiresGitHubPrTarget": "Pour commenter, un dépôt cible de PR GitHub est nécessaire.",
                 "selectWorkspaceBeforeAiAction": "Sélectionnez un espace de travail avant de lancer une action IA.",
                 "operation": {
                   "rebase": "Rebase",

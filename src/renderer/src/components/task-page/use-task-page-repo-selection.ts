@@ -133,7 +133,8 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
         preferredVisibleTaskProviders,
         {
           gitlabInstalled: preflightStatusCurrent && preflightStatus?.glab?.installed === true,
-          linearConnected: linearConnected === true
+          linearConnected: linearConnected === true,
+          giteaConfigured: preflightStatusCurrent && preflightStatus?.gitea?.configured === true
         },
         defaultTaskSource
       ),
@@ -142,7 +143,8 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
       linearConnected,
       preferredVisibleTaskProviders,
       preflightStatusCurrent,
-      preflightStatus?.glab?.installed
+      preflightStatus?.glab?.installed,
+      preflightStatus?.gitea?.configured
     ]
   )
   const sourceOptions = getSourceOptions()

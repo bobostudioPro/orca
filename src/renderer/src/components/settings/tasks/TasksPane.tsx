@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Github, Gitlab } from 'lucide-react'
+import { Github, Gitlab, GitPullRequestArrow } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 
 import {
@@ -68,6 +68,18 @@ const PROVIDER_META: Record<
       )
     },
     Icon: ({ className }) => <Gitlab className={className} />
+  },
+  gitea: {
+    get label() {
+      return translate('auto.components.settings.TasksPane.giteaLabel', 'Gitea / Forgejo')
+    },
+    get description() {
+      return translate(
+        'auto.components.settings.TasksPane.giteaDescription',
+        'Browse Gitea / Forgejo pull requests and issues and start workspaces from them.'
+      )
+    },
+    Icon: ({ className }) => <GitPullRequestArrow className={className} />
   },
   linear: {
     get label() {
@@ -226,6 +238,14 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
                   connected={readiness.connected}
                   checking={readiness.checking}
                   unavailable={readiness.unavailable}
+                  connectDescription={
+                    provider === 'gitea'
+                      ? t(
+                          'auto.components.settings.TasksPane.giteaConnectDescription',
+                          'Connect your Gitea / Forgejo server and API token under Integrations so Orca can load pull requests and issues.'
+                        )
+                      : undefined
+                  }
                   visible={visible}
                   canHide={canHide}
                   onToggleVisible={() => toggleProvider(provider)}

@@ -144,7 +144,10 @@ it('leaves normal paired-server connect, getStatus, call and subscribe byte-iden
       JSON.stringify(value, (key, entry) =>
         key === 'id' || key === 'uptimeMs' || key === 'lastConnectedAt' || key === 'lastRttMs'
           ? '<dynamic>'
-          : entry
+          : // Why: the first status read may finish before the hardware probe does.
+            key === 'hostMachine'
+            ? undefined
+            : entry
       )
     const exercisePaired = async () => {
       closeRemoteRuntimeRequestConnection(environmentId)

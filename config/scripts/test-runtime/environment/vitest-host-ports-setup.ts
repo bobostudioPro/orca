@@ -22,7 +22,12 @@ function userDataPath(): string {
 
 afterAll(() => {
   if (userData) {
-    rmSync(userData, { recursive: true, force: true })
+    try {
+      // Why retries: Windows can hold a transient lock on the per-file profile directory.
+      rmSync(userData, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+    } catch {
+      // A suite's spawned process may still hold the directory; the OS temp reaper removes it.
+    }
   }
 })
 

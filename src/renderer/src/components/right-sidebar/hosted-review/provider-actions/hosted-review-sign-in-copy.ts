@@ -33,7 +33,7 @@ export function authRequiredDetail(
     // Token alone no longer authenticates: the token is only sent to the configured server origin.
     return t(
       'sourceControl.createReviewFailure.authRequiredGitea',
-      'Gitea is not authenticated. Next step: set ORCA_GITEA_TOKEN and your Gitea server URL in Settings > Integrations (or ORCA_GITEA_API_BASE_URL) in this environment.'
+      'Gitea / Forgejo is not authenticated. Next step: connect it in Settings > Integrations, or set ORCA_GITEA_TOKEN and ORCA_GITEA_API_BASE_URL in this environment.'
     )
   }
   return t(
@@ -65,7 +65,7 @@ export function hostedReviewSignInHint(
   if (supported === 'gitea') {
     return t(
       'sourceControl.createReviewFailure.signInHintGitea',
-      'Set ORCA_GITEA_TOKEN and your Gitea server URL in Settings > Integrations'
+      'Connect Gitea / Forgejo in Settings > Integrations'
     )
   }
   return t(

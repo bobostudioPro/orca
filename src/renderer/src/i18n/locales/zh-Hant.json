@@ -15751,7 +15751,6 @@
                 "conflictsBlockThisPr": "衝突阻擋了此 PR",
                 "copyComment": "複製留言",
                 "sendComment": "傳送",
-                "commentingRequiresGitHubPrTarget": "留言需要指定 GitHub PR 的目標存放庫。",
                 "selectWorkspaceBeforeAiAction": "啟動 AI 操作前請選擇工作區。",
                 "operation": {
                   "rebase": "變基",

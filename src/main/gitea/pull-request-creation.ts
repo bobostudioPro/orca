@@ -17,19 +17,16 @@ import {
   type HostedReviewExecutionOptions
 } from '../source-control/hosted-review-git-options'
 import { readHostedPullRequestTemplate } from '../source-control/pull-request-template'
-import {
-  getGiteaAuthConfig,
-  giteaApiBaseUrlForRepo,
-  giteaAuthHeadersForBaseUrl
-} from './auth-config'
+import { giteaApiBaseUrlForRepo, giteaAuthHeadersForBaseUrl } from './auth-config'
+import { resolveGiteaAuthConfig } from './resolve-auth'
 import { getGiteaPullRequestForBranch, invalidateGiteaPullRequestScanForRepo } from './client'
 import { mapGiteaPullRequest, type RawGiteaPullRequest } from './pull-request-mappers'
 import { getGiteaRepoRef, type GiteaRepoRef } from './repository-ref'
 
 const CREATE_REQUEST_TIMEOUT_MS = 60_000
 
-export function isGiteaReviewCreationAuthenticated(): boolean {
-  const config = getGiteaAuthConfig()
+export async function isGiteaReviewCreationAuthenticated(): Promise<boolean> {
+  const config = await resolveGiteaAuthConfig()
   return (
     config.apiBaseUrl !== null &&
     Object.keys(giteaAuthHeadersForBaseUrl(config.apiBaseUrl, config)).length > 0
@@ -188,6 +185,7 @@ export async function createGiteaPullRequest(
 
   try {
     const targetBaseUrl = giteaApiBaseUrlForRepo(repo)
+    const authConfig = await resolveGiteaAuthConfig()
     const raw = await requestHostedReviewJson<RawGiteaPullRequest>(
       apiUrl(targetBaseUrl, `/repos/${encodedRepoPath(repo)}/pulls`),
       {
@@ -195,7 +193,7 @@ export async function createGiteaPullRequest(
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          ...giteaAuthHeadersForBaseUrl(targetBaseUrl)
+          ...giteaAuthHeadersForBaseUrl(targetBaseUrl, authConfig)
         },
         body: JSON.stringify(requestBody)
       },

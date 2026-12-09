@@ -1,5 +1,6 @@
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
-import { getGiteaAuthConfig, giteaAuthHeadersForBaseUrl } from './auth-config'
+import { giteaAuthHeadersForBaseUrl } from './auth-config'
+import { resolveGiteaAuthConfig } from './resolve-auth'
 
 const REQUEST_TIMEOUT_MS = 5000
 
@@ -8,6 +9,8 @@ export type GiteaRequestOptions = {
   timeoutMs?: number
   // Why: only a single-resource fetch may read 404 as "absent". See requestJsonAtBase.
   allowNotFound?: true | 'api'
+  // Reachability probes must not decrypt a stored credential or prompt for a keychain.
+  skipAuth?: boolean
 }
 
 function apiUrl(
@@ -31,7 +34,9 @@ export async function requestJsonAtBase<T>(
   // Creation needs transport/auth failures distinguished from confirmed absence.
   throwOnFailure = false
 ): Promise<T | null> {
-  const config = getGiteaAuthConfig()
+  const config = options.skipAuth
+    ? { apiBaseUrl: null, token: null }
+    : await resolveGiteaAuthConfig()
   try {
     const response = await fetch(apiUrl(baseUrl, path, options.searchParams), {
       headers: {

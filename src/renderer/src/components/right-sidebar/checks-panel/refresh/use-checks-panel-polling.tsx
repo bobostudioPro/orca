@@ -1,5 +1,6 @@
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useChecksDetailTimer } from './use-checks-detail-timer'
+import { useGiteaDetailsFetch } from './use-gitea-details-fetch'
 import {
   ChecksDetailPollingPolicy,
   nextChecksPollBackoffMs
@@ -29,7 +30,12 @@ import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-ty
 
 export type ChecksPanelPollingInput = Pick<
   ChecksPanelContextState,
-  'activeGitLabReview' | 'hostedReviewCacheKey' | 'pr' | 'prCacheKey' | 'prNumber'
+  | 'activeGitLabReview'
+  | 'activeGiteaReview'
+  | 'hostedReviewCacheKey'
+  | 'pr'
+  | 'prCacheKey'
+  | 'prNumber'
 > &
   Pick<
     ChecksPanelControllerState,
@@ -58,7 +64,17 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
   useEffect(() => {
     modelRef.current = model
   })
-  const { activeGitLabReview, pr, prNumber, prCacheKey, branch, repo, hostedReviewCacheKey } = model
+  const {
+    activeGitLabReview,
+    activeGiteaReview,
+    pr,
+    prNumber,
+    prCacheKey,
+    branch,
+    repo,
+    hostedReviewCacheKey
+  } = model
+  const hostedReview = activeGitLabReview ?? activeGiteaReview
   const requestIdentity = JSON.stringify([
     repo?.id,
     repo?.path,
@@ -66,15 +82,15 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     repo?.connectionId,
     model.activeWorktree?.hostId,
     branch,
-    activeGitLabReview ? 'gitlab' : 'github',
-    activeGitLabReview?.number ?? prNumber,
-    activeGitLabReview?.headSha ?? pr?.headSha,
+    hostedReview?.provider ?? 'github',
+    hostedReview?.number ?? prNumber,
+    hostedReview?.headSha ?? pr?.headSha,
     activeGitLabReview?.gitlabProject?.host,
     activeGitLabReview?.gitlabProject?.path,
     pr?.prRepo?.owner,
     pr?.prRepo?.repo,
     pr?.prRepo?.host,
-    activeGitLabReview ? hostedReviewCacheKey : prCacheKey
+    hostedReview ? hostedReviewCacheKey : prCacheKey
   ])
   const gitLabDetailsLoadingGenerationRef = useRef(0)
   const fetchChecks = useCallback(
@@ -317,16 +333,19 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     []
   )
 
+  const fetchGiteaDetails = useGiteaDetailsFetch({ modelRef, policyRef })
+
   useChecksDetailTimer({
     model,
     modelRef,
     policyRef,
     requestIdentity,
     fetchChecks,
-    fetchGitLabDetails
+    fetchGitLabDetails,
+    fetchGiteaDetails
   })
 
-  return { fetchChecks, fetchGitLabDetails }
+  return { fetchChecks, fetchGitLabDetails, fetchGiteaDetails }
 }
 
 export type ChecksPanelPollingState = ReturnType<typeof useChecksPanelPolling>

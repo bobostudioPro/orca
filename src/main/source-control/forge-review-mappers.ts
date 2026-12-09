@@ -72,6 +72,7 @@ export function mapGiteaReview(pr: GiteaPullRequestInfo): HostedReviewInfo {
     state: pr.state,
     url: pr.url,
     status: pr.status,
+    ...(pr.checksSummary ? { checksSummary: pr.checksSummary } : {}),
     updatedAt: pr.updatedAt,
     mergeable: pr.mergeable,
     ...(pr.headSha ? { headSha: pr.headSha } : {})

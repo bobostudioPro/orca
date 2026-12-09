@@ -2,6 +2,7 @@ import type { TaskPageSearchActionsModel } from './use-task-page-search-actions'
 import { useCallback } from 'react'
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
+import type { GiteaWorkItem } from '../../../../shared/gitea/gitea-types'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
 import { useAppStore } from '@/store'
 import { getWorkItemRepo } from '@/lib/work-items/work-item-repo-row'
@@ -11,7 +12,8 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import {
   getGitHubWorkItemWorkspaceSeed,
-  getGitLabWorkItemWorkspaceSeed
+  getGitLabWorkItemWorkspaceSeed,
+  getGiteaWorkItemWorkspaceSeed
 } from './task-page-source-context'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
 type TaskPageWorkspaceActionsInput = Pick<TaskPageSearchActionsModel, 'repos' | 'openModal'>
@@ -122,18 +124,53 @@ export function useTaskPageWorkspaceActions<Model extends TaskPageWorkspaceActio
     },
     [openComposerForGitLabItem]
   )
+  const openComposerForGiteaItem = useCallback(
+    (item: GiteaWorkItem): void => {
+      const linkedWorkItem: LinkedWorkItemSummary = {
+        provider: 'gitea',
+        type: item.type,
+        number: item.number,
+        title: item.title,
+        url: item.url,
+        ...(item.repoId ? { repoId: item.repoId } : {})
+      }
+      openModal('new-workspace-composer', {
+        linkedWorkItem,
+        taskSourceContext: getTaskPageRepoSourceContext(
+          item.repoId
+            ? getWorkItemRepo(repos, { repoId: item.repoId, repoHostId: item.repoHostId })
+            : undefined,
+          'gitea'
+        ),
+        prefilledName: getGiteaWorkItemWorkspaceSeed(item),
+        initialRepoId: item.repoId,
+        telemetrySource: 'sidebar'
+      })
+    },
+    [openModal, repos]
+  )
+  const handleUseGiteaItem = useCallback(
+    (item: GiteaWorkItem): void => {
+      openComposerForGiteaItem(item)
+    },
+    [openComposerForGiteaItem]
+  )
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every added field is assigned below before the model is returned.
   const nextModel = model as typeof model & {
     openComposerForItem: typeof openComposerForItem
     handleUseWorkItem: typeof handleUseWorkItem
     handleOpenOrUseGitHubWorkItem: typeof handleOpenOrUseGitHubWorkItem
     openComposerForGitLabItem: typeof openComposerForGitLabItem
     handleUseGitLabItem: typeof handleUseGitLabItem
+    openComposerForGiteaItem: typeof openComposerForGiteaItem
+    handleUseGiteaItem: typeof handleUseGiteaItem
   }
   nextModel.openComposerForItem = openComposerForItem
   nextModel.handleUseWorkItem = handleUseWorkItem
   nextModel.handleOpenOrUseGitHubWorkItem = handleOpenOrUseGitHubWorkItem
   nextModel.openComposerForGitLabItem = openComposerForGitLabItem
   nextModel.handleUseGitLabItem = handleUseGitLabItem
+  Object.assign(nextModel, { openComposerForGiteaItem, handleUseGiteaItem })
   return nextModel
 }
 export type TaskPageWorkspaceActionsModel = ReturnType<

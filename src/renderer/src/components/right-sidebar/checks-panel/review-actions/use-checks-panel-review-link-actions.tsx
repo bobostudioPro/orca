@@ -17,6 +17,7 @@ export function useChecksPanelReviewLinkActions(
     activeWorktreeId,
     branch,
     fetchHostedReviewForBranch,
+    linkedGiteaPR,
     linkedGitLabMR,
     linkedPR,
     localExecutionScope,
@@ -60,6 +61,17 @@ export function useChecksPanelReviewLinkActions(
     reviewLinkActionGenerationRef.current += 1
     if (activeReview.provider === 'github') {
       await unlinkGitHubPullRequest()
+      return
+    }
+    if (activeReview.provider === 'gitea') {
+      const result = await updateWorktreeMeta(
+        activeWorktreeId,
+        { linkedGiteaPR: null },
+        { executionHostId: activeWorktree.hostId }
+      )
+      if (!result.ok) {
+        toast.error(result.error)
+      }
       return
     }
     if (linkedGitLabMR === null) {
@@ -116,12 +128,72 @@ export function useChecksPanelReviewLinkActions(
     ]
   )
 
+  const openLinkGiteaReviewModal = useCallback(() => {
+    if (!activeWorktreeId || !activeWorktree || !activeReview || !repo || !branch) {
+      return
+    }
+    const openedScopeKey = reviewLinkScopeKey
+    openModal('edit-meta', {
+      worktreeId: activeWorktreeId,
+      repoId: activeWorktree.repoId,
+      executionHostId: activeWorktree.hostId,
+      currentDisplayName: activeWorktree.displayName,
+      currentIssue: activeWorktree.linkedIssue,
+      reviewProvider: 'gitea',
+      currentReview: linkedGiteaPR ?? activeReview.number,
+      currentComment: activeWorktree.comment,
+      focus: 'pr',
+      suppressHostedReviewRefresh: true,
+      afterSave: async ({
+        updates
+      }: {
+        updates?: { linkedPR?: unknown; linkedGiteaPR?: unknown }
+      }) => {
+        const actionGeneration = reviewLinkActionGenerationRef.current + 1
+        reviewLinkActionGenerationRef.current = actionGeneration
+        const isActionCurrent = (): boolean =>
+          reviewLinkScopeKeyRef.current === openedScopeKey &&
+          reviewLinkActionGenerationRef.current === actionGeneration
+        if (!isActionCurrent()) {
+          return
+        }
+        const nextPR = updates?.linkedGiteaPR
+        if (typeof nextPR !== 'number') {
+          return
+        }
+        await fetchHostedReviewForBranch(repo.path, branch, {
+          repoId: repo.id,
+          repoOwnerExecutionHostId: activeWorktree.hostId,
+          linkedGitHubPR: null,
+          linkedGitLabMR: null,
+          linkedBitbucketPR: null,
+          linkedAzureDevOpsPR: null,
+          linkedGiteaPR: nextPR
+        })
+      }
+    })
+  }, [
+    activeReview,
+    activeWorktree,
+    activeWorktreeId,
+    branch,
+    fetchHostedReviewForBranch,
+    linkedGiteaPR,
+    openModal,
+    repo,
+    reviewLinkScopeKey
+  ])
+
   const handleLinkAnotherReview = useCallback(() => {
     if (!activeWorktreeId || !activeWorktree || !activeReview || !repo || !branch) {
       return
     }
     if (activeReview.provider === 'github') {
       openLinkPullRequestModal(activeWorktree.linkedPR ?? activeReview.number)
+      return
+    }
+    if (activeReview.provider === 'gitea') {
+      openLinkGiteaReviewModal()
       return
     }
     const openedScopeKey = reviewLinkScopeKey
@@ -171,6 +243,7 @@ export function useChecksPanelReviewLinkActions(
     activeWorktreeId,
     branch,
     fetchHostedReviewForBranch,
+    openLinkGiteaReviewModal,
     openModal,
     openLinkPullRequestModal,
     repo,

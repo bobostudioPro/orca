@@ -8,6 +8,8 @@ export function CodeHostSetupSteps(
   props: ConnectStepProps & {
     providerLabel: string
     unavailable?: boolean
+    /** Provider-specific connect copy; token-backed hosts do not need a CLI. */
+    connectDescription?: string
     onOpenIntegrations: () => void
     onRetryConnection: () => void
   }
@@ -18,10 +20,11 @@ export function CodeHostSetupSteps(
         'auto.components.settings.TasksPane.connectionCheckUnavailable',
         "Orca couldn't check this connection. Try again, or open Integrations for setup details."
       )
-    : t(
+    : (props.connectDescription ??
+      t(
         'auto.components.settings.TasksPane.connectCodeHostDescription',
         'Install and authenticate the CLI under Integrations so Orca can load issues.'
-      )
+      ))
 
   return (
     <ol className="divide-y divide-border/50">

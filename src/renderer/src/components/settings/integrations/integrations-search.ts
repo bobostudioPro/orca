@@ -150,14 +150,15 @@ export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
     targetSectionId: INTEGRATION_SETTING_TARGET_IDS.gitea,
     title: translate(
       'auto.components.settings.integrations.search.86a08aa60c',
-      'Gitea integration'
+      'Gitea / Forgejo integration'
     ),
     description: translate(
       'auto.components.settings.integrations.search.d0d019dc29',
-      'Gitea authentication via API token environment variables.'
+      'Gitea / Forgejo pull requests and commit statuses via an API token.'
     ),
     keywords: [
       ...translateSearchKeyword('auto.components.settings.integrations.search.129fc59aa8', 'gitea'),
+      ...translateSearchKeyword('auto.components.settings.integrations.search.forgejo', 'forgejo'),
       ...translateSearchKeyword(
         'auto.components.settings.integrations.search.33180e8c10',
         'self-hosted'

@@ -1,24 +1,36 @@
 import type {
   CheckStatus,
-  PRMergeableState
+  PRMergeableState,
+  ProviderCheckSummary
 } from '../../shared/github/pull-requests/pull-request-types'
+import type { GiteaCommitStatusLike } from '../../shared/source-control/checks/gitea/gitea-commit-status-checks'
 
 export type RawGiteaPullRequest = {
   number?: number
   title?: string
   state?: string | null
   html_url?: string | null
+  body?: string | null
   updated_at?: string | null
+  created_at?: string | null
   merged?: boolean | null
   draft?: boolean | null
   mergeable?: boolean | null
+  user?: { login?: string | null; full_name?: string | null; avatar_url?: string | null } | null
+  labels?: { name?: string | null; color?: string | null }[] | null
+  requested_reviewers?:
+    | { login?: string | null; full_name?: string | null; avatar_url?: string | null }[]
+    | null
+  assignees?:
+    | { login?: string | null; full_name?: string | null; avatar_url?: string | null }[]
+    | null
   head?: {
     ref?: string | null
     label?: string | null
     sha?: string | null
     repo?: { full_name?: string | null } | null
   } | null
-  base?: { repo?: { full_name?: string | null } | null } | null
+  base?: { ref?: string | null; repo?: { full_name?: string | null } | null } | null
 }
 
 export type GiteaPullRequestInfo = {
@@ -27,6 +39,7 @@ export type GiteaPullRequestInfo = {
   state: 'open' | 'closed' | 'merged' | 'draft'
   url: string
   status: CheckStatus
+  checksSummary?: ProviderCheckSummary
   updatedAt: string
   mergeable: PRMergeableState
   headSha?: string
@@ -37,10 +50,7 @@ export type RawGiteaCombinedStatus = {
   statuses?: RawGiteaCommitStatus[] | null
 }
 
-export type RawGiteaCommitStatus = {
-  status?: string | null
-  state?: string | null
-}
+export type RawGiteaCommitStatus = GiteaCommitStatusLike
 
 function classifyGiteaStatus(status: string | null | undefined): CheckStatus {
   switch (status?.trim().toLowerCase()) {
@@ -124,7 +134,8 @@ export function mapGiteaMergeable(
 
 export function mapGiteaPullRequest(
   raw: RawGiteaPullRequest,
-  status: CheckStatus
+  status: CheckStatus,
+  checksSummary?: ProviderCheckSummary
 ): GiteaPullRequestInfo | null {
   if (typeof raw.number !== 'number' || !raw.title || !raw.html_url) {
     return null
@@ -136,6 +147,7 @@ export function mapGiteaPullRequest(
     state: mapGiteaPullRequestState(raw),
     url: raw.html_url,
     status,
+    ...(checksSummary ? { checksSummary } : {}),
     updatedAt: raw.updated_at ?? '',
     mergeable: mapGiteaMergeable(raw),
     ...(headSha ? { headSha } : {})

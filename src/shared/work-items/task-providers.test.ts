@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest'
+import {
+  filterAvailableTaskProviders,
+  isTaskProvider,
+  normalizeVisibleTaskProviders
+} from './task-providers'
+
+describe('Gitea task provider availability', () => {
+  it('recognizes the gitea provider', () => {
+    expect(isTaskProvider('gitea')).toBe(true)
+  })
+
+  it('hides gitea until a server is configured', () => {
+    expect(
+      filterAvailableTaskProviders(['github', 'gitea'], {
+        gitlabInstalled: false,
+        linearConnected: false,
+        giteaConfigured: false
+      })
+    ).toEqual(['github'])
+    expect(
+      filterAvailableTaskProviders(['github', 'gitea'], {
+        gitlabInstalled: false,
+        linearConnected: false,
+        giteaConfigured: true
+      })
+    ).toEqual(['github', 'gitea'])
+  })
+
+  it('keeps gitea in a normalized visible list', () => {
+    expect(normalizeVisibleTaskProviders(['gitea'])).toEqual(['gitea'])
+  })
+})

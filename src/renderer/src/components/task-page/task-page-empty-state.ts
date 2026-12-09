@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
-export type RepoBackedTaskEmptyStateProvider = 'github' | 'gitlab'
+export type RepoBackedTaskEmptyStateProvider = 'github' | 'gitlab' | 'gitea'
 
 export type RepoBackedTaskEmptyState = {
   title: string
@@ -13,6 +13,7 @@ export function getRepoBackedTaskEmptyState(
     provider: RepoBackedTaskEmptyStateProvider
     selectedRepoCount: number
     gitlabView?: 'issues' | 'mrs' | 'todos'
+    giteaView?: 'prs' | 'issues'
   },
   t: Translate = translate
 ): RepoBackedTaskEmptyState {
@@ -39,6 +40,29 @@ export function getRepoBackedTaskEmptyState(
         'Change the query or clear it.'
       )
     }
+  }
+  if (args.provider === 'gitea') {
+    return args.giteaView === 'issues'
+      ? {
+          title: t(
+            'auto.components.taskPageEmptyState.noGiteaIssuesTitle',
+            'No Gitea / Forgejo issues'
+          ),
+          description: t(
+            'auto.components.taskPageEmptyState.noGiteaIssuesDescription',
+            'No Gitea / Forgejo issues match this filter.'
+          )
+        }
+      : {
+          title: t(
+            'auto.components.taskPageEmptyState.noGiteaPrsTitle',
+            'No Gitea / Forgejo pull requests'
+          ),
+          description: t(
+            'auto.components.taskPageEmptyState.noGiteaPrsDescription',
+            'No Gitea / Forgejo pull requests match this filter.'
+          )
+        }
   }
   switch (args.gitlabView) {
     case 'issues':

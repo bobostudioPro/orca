@@ -49,10 +49,14 @@ async function githubCandidateHost(
 /** Call only after the requested provider found no usable source; unknown is never exclusion evidence. */
 export async function isTaskRepositoryIneligible(
   repoPath: string,
-  provider: 'github' | 'gitlab',
+  provider: 'github' | 'gitlab' | 'gitea',
   connectionId?: string | null,
   localGitOptions: RemoteRefLocalGitOptions = {}
 ): Promise<boolean> {
+  // A Gitea remote is resolved per repo by the list service; an unknown host is never exclusion evidence.
+  if (provider === 'gitea') {
+    return false
+  }
   if (connectionId) {
     return false
   }

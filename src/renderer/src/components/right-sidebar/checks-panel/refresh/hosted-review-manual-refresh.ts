@@ -92,7 +92,14 @@ export async function refreshChecksPanelHostedReview(
   provider: HostedReviewProvider,
   isCurrentRequest: () => boolean
 ): Promise<'review' | 'no-review' | 'superseded'> {
-  const { repo, branch, activeGitLabReview, fetchGitLabDetails } = model
+  const {
+    repo,
+    branch,
+    activeGitLabReview,
+    activeGiteaReview,
+    fetchGitLabDetails,
+    fetchGiteaDetails
+  } = model
   if (!repo || !branch) {
     return 'superseded'
   }
@@ -105,7 +112,7 @@ export async function refreshChecksPanelHostedReview(
   if (!isCurrentRequest()) {
     return 'superseded'
   }
-  if (provider !== 'gitlab') {
+  if (provider !== 'gitlab' && provider !== 'gitea') {
     return 'review'
   }
   // The published card is the panel's selection. A newer lookup (a title save, say) can publish a
@@ -114,6 +121,25 @@ export async function refreshChecksPanelHostedReview(
   const published = model.hostedReviewCacheKey
     ? useAppStore.getState().hostedReviewCache[model.hostedReviewCacheKey]
     : undefined
+  if (provider === 'gitea') {
+    const refreshedGiteaReview = published
+      ? published.data?.provider === 'gitea'
+        ? published.data
+        : null
+      : refreshedReview?.provider === 'gitea'
+        ? refreshedReview
+        : activeGiteaReview
+    if (refreshedGiteaReview) {
+      await fetchGiteaDetails({
+        prNumberOverride: refreshedGiteaReview.number,
+        headShaOverride: refreshedGiteaReview.headSha,
+        commitAsCurrent: true,
+        isRequestCurrent: isCurrentRequest
+      })
+      return 'review'
+    }
+    return 'no-review'
+  }
   const refreshedGitLabReview = published
     ? published.data?.provider === 'gitlab'
       ? published.data

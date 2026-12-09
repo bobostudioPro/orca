@@ -9,6 +9,7 @@ import { selectReviewCacheEntry } from '../../source-control/review/review-cache
 import { selectChecksPanelReview } from './checks-panel-review'
 import type { HostedReviewInfo as ChecksPanelReview } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { isGitLabChecksPanelReview } from '../review-data/gitlab-review-client'
+import { isGiteaChecksPanelReview } from '../review-data/gitea-review-client'
 import { clearPendingPRCommentAiAck } from '../comments/pr-comments-ai-launch-ack'
 import {
   buildGitHubPRRefreshStateClearToken,
@@ -233,7 +234,9 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
     linkedGiteaPR
   })
   const activeGitLabReview = isGitLabChecksPanelReview(activeReview) ? activeReview : null
+  const activeGiteaReview = isGiteaChecksPanelReview(activeReview) ? activeReview : null
   const isGitLabReviewContext = Boolean(activeGitLabReview || linkedGitLabMR !== null)
+  const isGiteaReviewContext = Boolean(activeGiteaReview || linkedGiteaPR !== null)
   const activeConflictReview = activeReview?.mergeable === 'CONFLICTING' ? activeReview : null
   const prRefreshState = useAppStore((s) =>
     prCacheKey
@@ -344,7 +347,9 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
     linkedGiteaPR,
     activeReview,
     activeGitLabReview,
+    activeGiteaReview,
     isGitLabReviewContext,
+    isGiteaReviewContext,
     activeConflictReview,
     prRefreshState,
     rawPRRefreshState,

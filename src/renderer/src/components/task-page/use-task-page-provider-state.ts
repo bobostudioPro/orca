@@ -3,13 +3,16 @@ import { useRef, useState, useEffect, useMemo } from 'react'
 import { resolveVisibleTaskProvider } from '../../../../shared/work-items/task-providers'
 import type {
   GitLabTaskFilter,
-  GitLabIssueFilter
+  GitLabIssueFilter,
+  GiteaTaskFilter,
+  GiteaTaskViewKind
 } from '@/components/task-page/task-page-localized-options'
 import type {
   GitLabMRInvolvement,
   GitLabWorkItem,
   GitLabTodo
 } from '../../../../shared/gitlab/gitlab-types'
+import type { GiteaWorkItem } from '../../../../shared/gitea/gitea-types'
 import { getRepoBackedTaskEmptyState } from './task-page-empty-state'
 import { isGitLabIssueFilter, isGitLabMRFilter } from './task-page-source-context'
 export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel) {
@@ -104,6 +107,35 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     }
     return gitlabItems
   }, [gitlabItems, gitlabView])
+
+  const [giteaView, setGiteaView] = useState<GiteaTaskViewKind>('prs')
+  const [giteaFilter, setGiteaFilter] = useState<GiteaTaskFilter>('open')
+  const [giteaItems, setGiteaItems] = useState<GiteaWorkItem[]>([])
+  const [giteaListQueryKey, setGiteaListQueryKey] = useState<string | null>(null)
+  const [giteaLoading, setGiteaLoading] = useState(false)
+  const [giteaError, setGiteaError] = useState<string | null>(null)
+  const [giteaRefreshNonce, setGiteaRefreshNonce] = useState(0)
+  const [giteaSearchQuery, setGiteaSearchQuery] = useState('')
+  const giteaEmptyState = useMemo(
+    () =>
+      getRepoBackedTaskEmptyState({
+        provider: 'gitea',
+        selectedRepoCount: selectedRepos.length,
+        giteaView
+      }),
+    [giteaView, selectedRepos.length]
+  )
+  const displayedGiteaItems = useMemo(() => {
+    const query = giteaSearchQuery.trim().toLowerCase()
+    return giteaItems.filter((item) => {
+      if (giteaView === 'prs' ? item.type !== 'pr' : item.type !== 'issue') {
+        return false
+      }
+      return (
+        !query || item.title.toLowerCase().includes(query) || String(item.number).includes(query)
+      )
+    })
+  }, [giteaItems, giteaSearchQuery, giteaView])
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every added field is assigned below before the model is returned.
   const nextModel = model as typeof model & {
     taskSourceManuallyChangedRef: typeof taskSourceManuallyChangedRef
@@ -132,6 +164,24 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     setGitlabError: typeof setGitlabError
     gitlabRefreshNonce: typeof gitlabRefreshNonce
     setGitlabRefreshNonce: typeof setGitlabRefreshNonce
+    giteaView: typeof giteaView
+    setGiteaView: typeof setGiteaView
+    giteaFilter: typeof giteaFilter
+    setGiteaFilter: typeof setGiteaFilter
+    giteaItems: typeof giteaItems
+    setGiteaItems: typeof setGiteaItems
+    giteaListQueryKey: typeof giteaListQueryKey
+    setGiteaListQueryKey: typeof setGiteaListQueryKey
+    giteaLoading: typeof giteaLoading
+    setGiteaLoading: typeof setGiteaLoading
+    giteaError: typeof giteaError
+    setGiteaError: typeof setGiteaError
+    giteaRefreshNonce: typeof giteaRefreshNonce
+    setGiteaRefreshNonce: typeof setGiteaRefreshNonce
+    giteaSearchQuery: typeof giteaSearchQuery
+    setGiteaSearchQuery: typeof setGiteaSearchQuery
+    giteaEmptyState: typeof giteaEmptyState
+    displayedGiteaItems: typeof displayedGiteaItems
     gitlabDialogItem: typeof gitlabDialogItem
     gitlabView: typeof gitlabView
     setGitlabView: typeof setGitlabView
@@ -181,6 +231,26 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.gitlabFilterIsValid = gitlabFilterIsValid
   nextModel.activeGitlabFilter = activeGitlabFilter
   nextModel.displayedGitLabItems = displayedGitLabItems
+  Object.assign(nextModel, {
+    giteaView,
+    setGiteaView,
+    giteaFilter,
+    setGiteaFilter,
+    giteaItems,
+    setGiteaItems,
+    giteaListQueryKey,
+    setGiteaListQueryKey,
+    giteaLoading,
+    setGiteaLoading,
+    giteaError,
+    setGiteaError,
+    giteaRefreshNonce,
+    setGiteaRefreshNonce,
+    giteaSearchQuery,
+    setGiteaSearchQuery,
+    giteaEmptyState,
+    displayedGiteaItems
+  })
   return nextModel
 }
 export type TaskPageProviderStateModel = ReturnType<typeof useTaskPageProviderState>

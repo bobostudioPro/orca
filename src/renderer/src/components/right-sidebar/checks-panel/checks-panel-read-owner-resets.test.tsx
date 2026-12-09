@@ -94,7 +94,8 @@ function TimerHost({
     policyRef,
     requestIdentity,
     fetchChecks,
-    fetchGitLabDetails: fetchChecks
+    fetchGitLabDetails: fetchChecks,
+    fetchGiteaDetails: fetchChecks
   })
   return null
 }
@@ -103,6 +104,7 @@ function timerModel(set: ReturnType<typeof setters>, gitLab: boolean): ChecksPan
   return testDouble<ChecksPanelPollingInput>({
     ...set,
     activeGitLabReview: gitLab ? { number: 7, state: 'merged', status: 'success' } : null,
+    activeGiteaReview: null,
     pr: gitLab ? null : { number: 7, state: 'merged', checksStatus: 'success' },
     prNumber: gitLab ? null : 7,
     prCacheKey: 'cache',

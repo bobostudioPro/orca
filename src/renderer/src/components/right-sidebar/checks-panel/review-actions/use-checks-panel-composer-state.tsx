@@ -18,7 +18,12 @@ import {
 
 type ChecksPanelComposerStateInput = Pick<
   ChecksPanelContextState,
-  'activeGitLabReview' | 'hostedReviewCacheKey' | 'pr' | 'prCacheKey' | 'prNumber'
+  | 'activeGitLabReview'
+  | 'activeGiteaReview'
+  | 'hostedReviewCacheKey'
+  | 'pr'
+  | 'prCacheKey'
+  | 'prNumber'
 > &
   Pick<
     ChecksPanelReviewState,
@@ -61,6 +66,7 @@ type ChecksPanelComposerStateInput = Pick<
 export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput) {
   const {
     activeGitLabReview,
+    activeGiteaReview,
     activePullRequestGenerationKey,
     activePullRequestGenerationRecord,
     activePullRequestGenerationSeedRestoreKey,
@@ -226,14 +232,14 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
   )
   const stateRequestKey =
     repo && branch
-      ? activeGitLabReview
+      ? activeGitLabReview || activeGiteaReview
         ? checksPanelHostedReviewAsyncResultKey(
             hostedReviewCacheKey,
             branch,
-            activeGitLabReview.provider,
-            activeGitLabReview.number,
-            activeGitLabReview.gitlabProject,
-            activeGitLabReview.headSha
+            (activeGitLabReview ?? activeGiteaReview)!.provider,
+            (activeGitLabReview ?? activeGiteaReview)!.number,
+            activeGitLabReview?.gitlabProject,
+            (activeGitLabReview ?? activeGiteaReview)!.headSha
           )
         : checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo, pr?.headSha)
       : ''
