@@ -21,6 +21,13 @@ export type GiteaTaskProviderIdentity = {
   repo?: string | null
 }
 
+export type CnbTaskProviderIdentity = {
+  provider: 'cnb'
+  host?: string | null
+  owner?: string | null
+  repo?: string | null
+}
+
 export type LinearTaskProviderIdentity = {
   provider: 'linear'
   workspaceId?: string | null
@@ -40,6 +47,7 @@ export type TaskProviderIdentity =
   | GitHubTaskProviderIdentity
   | GitLabTaskProviderIdentity
   | GiteaTaskProviderIdentity
+  | CnbTaskProviderIdentity
   | LinearTaskProviderIdentity
   | JiraTaskProviderIdentity
 
@@ -73,6 +81,7 @@ export function normalizeTaskProviderIdentity(
         webUrl: normalizeNonEmptyString(raw.webUrl)
       }
     case 'gitea':
+    case 'cnb':
       return {
         provider,
         host: normalizeNonEmptyString(raw.host),
@@ -122,6 +131,7 @@ export function isStoredTaskProviderIdentity(provider: TaskProvider, identity: u
         isNullableOptionalString(raw[key])
       )
     case 'gitea':
+    case 'cnb':
       return ['host', 'owner', 'repo'].every((key) => isNullableOptionalString(raw[key]))
     case 'linear':
       return ['workspaceId', 'workspaceName', 'teamId', 'teamKey'].every((key) =>
@@ -136,6 +146,7 @@ const TASK_PROVIDER_IDENTITY_FIELDS: Record<TaskProvider, readonly string[]> = {
   github: ['owner', 'repo', 'host'],
   gitlab: ['projectId', 'namespace', 'project', 'webUrl'],
   gitea: ['host', 'owner', 'repo'],
+  cnb: ['host', 'owner', 'repo'],
   linear: ['workspaceId', 'workspaceName', 'teamId', 'teamKey'],
   jira: ['siteId', 'siteUrl', 'projectKey']
 }
@@ -172,6 +183,7 @@ export function taskProviderIdentityCachePart(
     case 'gitlab':
       return identity.projectId ?? [identity.namespace, identity.project].filter(Boolean).join('/')
     case 'gitea':
+    case 'cnb':
       return [identity.host, identity.owner, identity.repo].filter(Boolean).join('/')
     case 'linear':
       return [identity.workspaceId, identity.teamId ?? identity.teamKey].filter(Boolean).join('/')

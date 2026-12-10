@@ -41,6 +41,7 @@ import type { WorkspaceBoardRolloutSettings } from './workspace-board-availabili
 import type { WorkspaceCleanupPolicySettings } from '../workspace-cleanup/workspace-cleanup-policy'
 import type { PRAutoRefreshSettings } from '../source-control/hosted-review/review-refresh-policy'
 import type { GiteaGlobalSettings } from '../source-control/gitea-settings'
+import type { CnbGlobalSettings } from '../source-control/cnb-settings'
 import type { ManagedAccountNameSettings } from '../agent-accounts/managed-account-display-names'
 import type { NewTabMenuSettings } from '../new-tab-menu/new-tab-menu-layout'
 import type { UiLanguageSettings } from '../i18n/ui-language-settings'
@@ -109,6 +110,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   WorkspaceCleanupPolicySettings &
   PRAutoRefreshSettings &
   GiteaGlobalSettings &
+  CnbGlobalSettings &
   ManagedAccountNameSettings &
   NewTabMenuSettings &
   UiLanguageSettings &

@@ -95,7 +95,8 @@ function TimerHost({
     requestIdentity,
     fetchChecks,
     fetchGitLabDetails: fetchChecks,
-    fetchGiteaDetails: fetchChecks
+    fetchGiteaDetails: fetchChecks,
+    fetchCnbDetails: fetchChecks
   })
   return null
 }
@@ -105,6 +106,7 @@ function timerModel(set: ReturnType<typeof setters>, gitLab: boolean): ChecksPan
     ...set,
     activeGitLabReview: gitLab ? { number: 7, state: 'merged', status: 'success' } : null,
     activeGiteaReview: null,
+    activeCnbReview: null,
     pr: gitLab ? null : { number: 7, state: 'merged', checksStatus: 'success' },
     prNumber: gitLab ? null : 7,
     prCacheKey: 'cache',

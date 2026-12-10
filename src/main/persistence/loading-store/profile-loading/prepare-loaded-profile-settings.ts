@@ -133,6 +133,7 @@ export function prepareLoadedProfileSettings(
     defaultTaskSource: parsed.settings?.defaultTaskSource,
     jiraDefaulted: parsed.settings?.visibleTaskProvidersDefaultedForJira === true,
     giteaDefaulted: parsed.settings?.visibleTaskProvidersDefaultedForGitea === true,
+    cnbDefaulted: parsed.settings?.visibleTaskProvidersCnbMigrationApplied === true,
     markNeedsSave
   })
   const primarySelectionDefaultedForLinux =

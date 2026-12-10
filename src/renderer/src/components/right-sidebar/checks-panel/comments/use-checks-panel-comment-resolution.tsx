@@ -45,7 +45,13 @@ type ChecksPanelCommentResolutionInput = Pick<
 > &
   Pick<
     ChecksPanelContextState,
-    'activeGitLabReview' | 'activeGiteaReview' | 'activeReview' | 'pr' | 'prCacheKey' | 'prNumber'
+    | 'activeGitLabReview'
+    | 'activeGiteaReview'
+    | 'activeCnbReview'
+    | 'activeReview'
+    | 'pr'
+    | 'prCacheKey'
+    | 'prNumber'
   > &
   Pick<ChecksPanelReviewState, 'sourceControlAiActionsVisible'>
 
@@ -54,6 +60,7 @@ export function useChecksPanelCommentResolution(model: ChecksPanelCommentResolut
   const {
     activeGitLabReview,
     activeGiteaReview,
+    activeCnbReview,
     activeReview,
     activeWorktree,
     activeWorktreeId,
@@ -181,7 +188,9 @@ export function useChecksPanelCommentResolution(model: ChecksPanelCommentResolut
     ]
   )
 
-  const canTargetPRComments = Boolean(repo && (activeGiteaReview || (prNumber && pr?.prRepo)))
+  const canTargetPRComments = Boolean(
+    repo && (activeGiteaReview || activeCnbReview || (prNumber && pr?.prRepo))
+  )
   const commentsDisabledReason = canTargetPRComments
     ? undefined
     : t(
@@ -252,7 +261,9 @@ export function useChecksPanelCommentResolution(model: ChecksPanelCommentResolut
                 ? 'Open a GitLab MR before resolving comments.'
                 : activeReview.provider === 'gitea'
                   ? 'Resolving review threads is not supported for Gitea / Forgejo yet.'
-                  : undefined
+                  : activeReview.provider === 'cnb'
+                    ? 'Resolving review threads is not supported for CNB yet.'
+                    : undefined
   return {
     handleResolve,
     canTargetPRComments,

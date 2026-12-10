@@ -17,6 +17,7 @@ import {
   mapGitLabReview
 } from './forge-review-mappers'
 import { hostedReviewSshConnectionId } from './hosted-review-execution-host'
+import { cnbForgeProvider } from '../cnb/cnb-forge-provider'
 import {
   hasHostedReviewLocalGitOptions,
   getHostedReviewLocalGitOptions,
@@ -294,9 +295,9 @@ const giteaForgeProvider = {
     (await import('../gitea/pull-request-creation')).createGiteaPullRequest(...args)
 } satisfies ForgeProvider
 
-// Preserve precedence when multiple providers can interpret a remote.
 export const FORGE_PROVIDERS = [
   gitLabForgeProvider,
+  cnbForgeProvider,
   gitHubForgeProvider,
   bitbucketForgeProvider,
   azureDevOpsForgeProvider,

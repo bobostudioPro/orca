@@ -8,7 +8,9 @@ import { TaskPageGitHubList } from './github/listing/List'
 import { TaskPageGitLabTodoList } from './gitlab/TodoList'
 import { TaskPageGitLabItemList } from './gitlab/ItemList'
 import { TaskPageGiteaItemList } from './gitea/ItemList'
+import { TaskPageCnbItemList } from './cnb/ItemList'
 import { GiteaItemPage } from '@/components/gitea-item-page/GiteaItemPage'
+import { CnbItemPage } from '@/components/cnb-item-page/CnbItemPage'
 import { getWorkItemRepo } from '@/lib/work-items/work-item-repo-row'
 import { TaskPageJiraContent } from './jira/Content'
 export function TaskPageContent({
@@ -32,11 +34,32 @@ export function TaskPageContent({
     closeTaskDetailPage,
     handleUseWorkItem,
     handleOpenOrUseGiteaItem,
+    handleOpenOrUseCnbItem,
     pageData,
     repos
   } = model
   const openGiteaWorkItem = pageData.openGiteaWorkItem
-  return taskSource === 'gitea' && openGiteaWorkItem ? (
+  const openCnbWorkItem = pageData.openCnbWorkItem
+  return taskSource === 'cnb' && openCnbWorkItem ? (
+    <CnbItemPage
+      key={`${openCnbWorkItem.repoId ?? ''}:${openCnbWorkItem.type}:${openCnbWorkItem.number}`}
+      workItem={openCnbWorkItem}
+      repo={
+        openCnbWorkItem.repoId
+          ? (getWorkItemRepo(repos, {
+              repoId: openCnbWorkItem.repoId,
+              ...(openCnbWorkItem.repoHostId ? { repoHostId: openCnbWorkItem.repoHostId } : {})
+            }) ?? null)
+          : null
+      }
+      initialTab={pageData.openCnbInitialTab}
+      onUse={(item) => {
+        closeTaskDetailPage()
+        handleOpenOrUseCnbItem(item)
+      }}
+      onClose={closeTaskDetailPage}
+    />
+  ) : taskSource === 'gitea' && openGiteaWorkItem ? (
     <GiteaItemPage
       key={`${openGiteaWorkItem.repoId ?? ''}:${openGiteaWorkItem.type}:${openGiteaWorkItem.number}`}
       workItem={openGiteaWorkItem}
@@ -103,6 +126,8 @@ export function TaskPageContent({
     <TaskPageGitLabItemList model={model} />
   ) : taskSource === 'gitea' ? (
     <TaskPageGiteaItemList model={model} />
+  ) : taskSource === 'cnb' ? (
+    <TaskPageCnbItemList model={model} />
   ) : (
     <TaskPageJiraContent model={model} />
   )

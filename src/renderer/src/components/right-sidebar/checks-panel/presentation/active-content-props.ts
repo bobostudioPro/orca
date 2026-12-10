@@ -49,9 +49,11 @@ export type ChecksPanelActiveContentModel = Pick<
     | 'activeConflictReview'
     | 'activeGitLabReview'
     | 'activeGiteaReview'
+    | 'activeCnbReview'
     | 'activeReview'
     | 'linkedGitLabMR'
     | 'linkedGiteaPR'
+    | 'linkedCnbPR'
     | 'pr'
     | 'setChecksPanelContentRef'
   > &

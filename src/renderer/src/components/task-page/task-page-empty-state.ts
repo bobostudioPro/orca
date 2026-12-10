@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
-export type RepoBackedTaskEmptyStateProvider = 'github' | 'gitlab' | 'gitea'
+export type RepoBackedTaskEmptyStateProvider = 'github' | 'gitlab' | 'gitea' | 'cnb'
 
 export type RepoBackedTaskEmptyState = {
   title: string
@@ -14,6 +14,7 @@ export function getRepoBackedTaskEmptyState(
     selectedRepoCount: number
     gitlabView?: 'issues' | 'mrs' | 'todos'
     giteaView?: 'prs' | 'issues'
+    cnbView?: 'prs' | 'issues'
   },
   t: Translate = translate
 ): RepoBackedTaskEmptyState {
@@ -40,6 +41,23 @@ export function getRepoBackedTaskEmptyState(
         'Change the query or clear it.'
       )
     }
+  }
+  if (args.provider === 'cnb') {
+    return args.cnbView === 'issues'
+      ? {
+          title: t('auto.components.taskPageEmptyState.noCnbIssuesTitle', 'No CNB issues'),
+          description: t(
+            'auto.components.taskPageEmptyState.noCnbIssuesDescription',
+            'No CNB issues match this filter.'
+          )
+        }
+      : {
+          title: t('auto.components.taskPageEmptyState.noCnbPrsTitle', 'No CNB pull requests'),
+          description: t(
+            'auto.components.taskPageEmptyState.noCnbPrsDescription',
+            'No CNB pull requests match this filter.'
+          )
+        }
   }
   if (args.provider === 'gitea') {
     return args.giteaView === 'issues'

@@ -19,7 +19,7 @@ import type { ChecksPanelComposerState } from '../review-actions/use-checks-pane
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import { checksPanelAsyncResultKey } from '../refresh/checks-panel-async-result-key'
 import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
-import { addGiteaPanelComment, replyGiteaPanelComment } from './gitea-comment-actions'
+import { addWorkItemPanelComment, replyWorkItemPanelComment } from './work-item-comment-actions'
 import { isMutablePRConversationComment } from '../../../../../../shared/github/comments/pr-comment-mutability'
 import type {
   GitHubReactionContent,
@@ -46,12 +46,18 @@ type ChecksPanelCommentMutationsInput = Pick<
   Pick<ChecksPanelComposerState, 'isCurrentAsyncResult'> &
   Pick<
     ChecksPanelContextState,
-    'activeGiteaReview' | 'hostedReviewCacheKey' | 'pr' | 'prCacheKey' | 'prNumber'
+    | 'activeGiteaReview'
+    | 'activeCnbReview'
+    | 'hostedReviewCacheKey'
+    | 'pr'
+    | 'prCacheKey'
+    | 'prNumber'
   >
 
 export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutationsInput) {
   const {
     activeGiteaReview,
+    activeCnbReview,
     activeWorktree,
     addPRConversationComment,
     addPRReviewCommentReply,
@@ -75,10 +81,12 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
   )
   const handleAddPRComment = useCallback(
     async (body: string) => {
-      if (activeGiteaReview && repo) {
-        const { result, requestKey } = await addGiteaPanelComment({
+      const workItemReview = activeGiteaReview ?? activeCnbReview
+      if (workItemReview && repo) {
+        const { result, requestKey } = await addWorkItemPanelComment({
+          provider: workItemReview.provider,
           repo,
-          review: activeGiteaReview,
+          review: workItemReview,
           hostedReviewCacheKey,
           branch,
           body
@@ -124,6 +132,7 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
       activeWorktree,
       addPRConversationComment,
       activeGiteaReview,
+      activeCnbReview,
       branch,
       commentsDisabledReason,
       githubRequestKey,
@@ -278,10 +287,12 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
   const handleReplyToComment = useCallback(
     async (comment: PRComment, body: string, options: { notifyOnFailure?: boolean } = {}) => {
       const notifyOnFailure = options.notifyOnFailure !== false
-      if (activeGiteaReview && repo) {
-        const { result, requestKey } = await replyGiteaPanelComment({
+      const workItemReview = activeGiteaReview ?? activeCnbReview
+      if (workItemReview && repo) {
+        const { result, requestKey } = await replyWorkItemPanelComment({
+          provider: workItemReview.provider,
           repo,
-          review: activeGiteaReview,
+          review: workItemReview,
           hostedReviewCacheKey,
           branch,
           author: comment.author,
@@ -360,6 +371,7 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
     [
       activeWorktree,
       activeGiteaReview,
+      activeCnbReview,
       addPRConversationComment,
       addPRReviewCommentReply,
       branch,

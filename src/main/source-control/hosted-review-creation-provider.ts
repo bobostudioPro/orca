@@ -100,6 +100,15 @@ export function reviewCopy(provider: HostedReviewProvider): {
         'Connect Gitea / Forgejo in Settings > Integrations, or set ORCA_GITEA_TOKEN and ORCA_GITEA_API_BASE_URL'
     }
   }
+  if (provider === 'cnb') {
+    return {
+      shortLabel: 'PR',
+      reviewLabel: 'pull request',
+      providerName: 'CNB',
+      authInstruction:
+        'Connect CNB in Settings > Integrations, or set ORCA_CNB_TOKEN (or CNB_TOKEN) and ORCA_CNB_API_BASE_URL'
+    }
+  }
   if (provider === 'bitbucket') {
     return {
       shortLabel: 'PR',
@@ -129,6 +138,9 @@ export async function isProviderAuthenticated(
   }
   if (provider === 'gitea') {
     return (await import('../gitea/pull-request-creation')).isGiteaReviewCreationAuthenticated()
+  }
+  if (provider === 'cnb') {
+    return (await import('../cnb/client')).isCnbReviewCreationAuthenticated()
   }
   if (provider === 'bitbucket') {
     // Bitbucket authentication must not fall through to GitHub login requirements.

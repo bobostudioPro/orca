@@ -5,6 +5,7 @@ export type TaskPageListChromeVisibilityState = {
   hasGitHubDetail: boolean
   hasGitLabDetail: boolean
   hasGiteaDetail: boolean
+  hasCnbDetail: boolean
   hasJiraDetail: boolean
   hasLinearIssueDetail: boolean
   hasLinearProjectContext: boolean
@@ -16,6 +17,7 @@ export function shouldHideTaskPageListChrome({
   hasGitHubDetail,
   hasGitLabDetail,
   hasGiteaDetail,
+  hasCnbDetail,
   hasJiraDetail,
   hasLinearIssueDetail,
   hasLinearProjectContext,
@@ -29,6 +31,8 @@ export function shouldHideTaskPageListChrome({
       return hasGitLabDetail
     case 'gitea':
       return hasGiteaDetail
+    case 'cnb':
+      return hasCnbDetail
     case 'jira':
       return hasJiraDetail
     case 'linear':

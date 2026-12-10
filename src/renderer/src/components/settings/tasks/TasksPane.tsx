@@ -81,6 +81,18 @@ const PROVIDER_META: Record<
     },
     Icon: ({ className }) => <GitPullRequestArrow className={className} />
   },
+  cnb: {
+    get label() {
+      return translate('auto.components.settings.TasksPane.cnbLabel', 'CNB')
+    },
+    get description() {
+      return translate(
+        'auto.components.settings.TasksPane.cnbDescription',
+        'Browse CNB pull requests and issues and start workspaces from them.'
+      )
+    },
+    Icon: ({ className }) => <GitPullRequestArrow className={className} />
+  },
   linear: {
     get label() {
       return translate('auto.components.settings.TasksPane.09ae2d7c51', 'Linear')
@@ -244,7 +256,12 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
                           'auto.components.settings.TasksPane.giteaConnectDescription',
                           'Connect your Gitea / Forgejo server and API token under Integrations so Orca can load pull requests and issues.'
                         )
-                      : undefined
+                      : provider === 'cnb'
+                        ? t(
+                            'auto.components.settings.TasksPane.cnbConnectDescription',
+                            'Connect CNB (cnb.cool) with an access token under Integrations so Orca can load pull requests and issues.'
+                          )
+                        : undefined
                   }
                   visible={visible}
                   canHide={canHide}

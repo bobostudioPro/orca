@@ -18,6 +18,7 @@ export function useChecksPanelReviewLinkActions(
     branch,
     fetchHostedReviewForBranch,
     linkedGiteaPR,
+    linkedCnbPR,
     linkedGitLabMR,
     linkedPR,
     localExecutionScope,
@@ -74,6 +75,17 @@ export function useChecksPanelReviewLinkActions(
       }
       return
     }
+    if (activeReview.provider === 'cnb') {
+      const result = await updateWorktreeMeta(
+        activeWorktreeId,
+        { linkedCnbPR: null },
+        { executionHostId: activeWorktree.hostId }
+      )
+      if (!result.ok) {
+        toast.error(result.error)
+      }
+      return
+    }
     if (linkedGitLabMR === null) {
       return
     }
@@ -92,6 +104,63 @@ export function useChecksPanelReviewLinkActions(
     linkedGitLabMR,
     unlinkGitHubPullRequest,
     updateWorktreeMeta
+  ])
+
+  const openLinkCnbReviewModal = useCallback(() => {
+    if (!activeWorktreeId || !activeWorktree || !activeReview || !repo || !branch) {
+      return
+    }
+    const openedScopeKey = reviewLinkScopeKey
+    openModal('edit-meta', {
+      worktreeId: activeWorktreeId,
+      repoId: activeWorktree.repoId,
+      executionHostId: activeWorktree.hostId,
+      currentDisplayName: activeWorktree.displayName,
+      currentIssue: activeWorktree.linkedIssue,
+      reviewProvider: 'cnb',
+      currentReview: linkedCnbPR ?? activeReview.number,
+      currentComment: activeWorktree.comment,
+      focus: 'pr',
+      suppressHostedReviewRefresh: true,
+      afterSave: async ({
+        updates
+      }: {
+        updates?: { linkedPR?: unknown; linkedCnbPR?: unknown }
+      }) => {
+        const actionGeneration = reviewLinkActionGenerationRef.current + 1
+        reviewLinkActionGenerationRef.current = actionGeneration
+        const isActionCurrent = (): boolean =>
+          reviewLinkScopeKeyRef.current === openedScopeKey &&
+          reviewLinkActionGenerationRef.current === actionGeneration
+        if (!isActionCurrent()) {
+          return
+        }
+        const nextPR = updates?.linkedCnbPR
+        if (typeof nextPR !== 'number') {
+          return
+        }
+        await fetchHostedReviewForBranch(repo.path, branch, {
+          repoId: repo.id,
+          repoOwnerExecutionHostId: activeWorktree.hostId,
+          linkedGitHubPR: null,
+          linkedGitLabMR: null,
+          linkedBitbucketPR: null,
+          linkedAzureDevOpsPR: null,
+          linkedGiteaPR: null,
+          linkedCnbPR: nextPR
+        })
+      }
+    })
+  }, [
+    activeReview,
+    activeWorktree,
+    activeWorktreeId,
+    branch,
+    fetchHostedReviewForBranch,
+    linkedCnbPR,
+    openModal,
+    repo,
+    reviewLinkScopeKey
   ])
 
   const openLinkPullRequestModal = useCallback(
@@ -196,6 +265,10 @@ export function useChecksPanelReviewLinkActions(
       openLinkGiteaReviewModal()
       return
     }
+    if (activeReview.provider === 'cnb') {
+      openLinkCnbReviewModal()
+      return
+    }
     const openedScopeKey = reviewLinkScopeKey
     openModal('edit-meta', {
       worktreeId: activeWorktreeId,
@@ -243,6 +316,7 @@ export function useChecksPanelReviewLinkActions(
     activeWorktreeId,
     branch,
     fetchHostedReviewForBranch,
+    openLinkCnbReviewModal,
     openLinkGiteaReviewModal,
     openModal,
     openLinkPullRequestModal,

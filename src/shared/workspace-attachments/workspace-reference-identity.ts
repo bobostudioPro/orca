@@ -4,6 +4,8 @@ import { getTaskSourceCacheScope } from '../work-items/task-source-context'
 import type { WorkspaceAttachment } from '../worktree/types'
 import { getPublicForgeProviderForHost } from '../git/remotes/public-forge-host'
 import { toGitLabIssueRoutePath } from '../new-workspace/gitlab-links'
+import { isCnbHostname, parseCnbReferenceRoute } from './cnb-reference'
+import { resolveExternalReferenceUrl } from './workspace-reference-external-url'
 
 export type WorkspaceReferenceQuery =
   | { kind: 'url'; identity: string }
@@ -32,7 +34,8 @@ function referenceHostProvider(host: string): WorkspaceAttachment['provider'] | 
 const CASE_INSENSITIVE_PATH_PROVIDERS: ReadonlySet<WorkspaceAttachment['provider']> = new Set([
   'github',
   'gitlab',
-  'gitea'
+  'gitea',
+  'cnb'
 ])
 
 function referenceUrl(input: string): URL {
@@ -119,11 +122,20 @@ function parseReferenceRoute(
       url: url.href
     }
   }
+  const cnb = parseCnbReferenceRoute(url, providerHint)
+  if (cnb) {
+    return numberedReference(url, 'cnb', cnb.type, cnb.route, cnb.number)
+  }
   // /-/work_items/N is GitLab's newer route for issues.
   const gitlab = /^(\/.+)\/-\/(merge_requests|issues|work_items)\/(\d+)(?:\/.*)?$/.exec(
     toGitLabIssueRoutePath(url.pathname)
   )
-  if (gitlab && url.hostname !== 'github.com' && url.hostname !== 'linear.app') {
+  if (
+    gitlab &&
+    url.hostname !== 'github.com' &&
+    url.hostname !== 'linear.app' &&
+    !isCnbHostname(url.hostname)
+  ) {
     return numberedReference(
       url,
       'gitlab',
@@ -184,32 +196,11 @@ function externalUrl(item: WorkspaceAttachment): string | undefined {
   if (item.url) {
     return item.url
   }
-  const identity = item.taskSourceContext?.providerIdentity
   const identifier = getWorkspaceReferenceIdentifier(item)
   if (item.provider === 'linear' && item.linearOrganizationUrlKey && identifier) {
     return `https://linear.app/${encodeURIComponent(item.linearOrganizationUrlKey)}/issue/${encodeURIComponent(identifier)}`
   }
-  if (!identity || identity.provider !== item.provider) {
-    return undefined
-  }
-  switch (identity.provider) {
-    case 'github':
-      return `https://${identity.host ?? 'github.com'}/${identity.owner}/${identity.repo}/${item.type === 'pr' ? 'pull' : 'issues'}/${item.number}`
-    case 'gitlab':
-      return identity.webUrl
-        ? `${identity.webUrl.replace(/\/+$/, '')}/-/${item.type === 'mr' ? 'merge_requests' : 'issues'}/${item.number}`
-        : undefined
-    case 'gitea':
-      return identity.host && identity.owner && identity.repo
-        ? `https://${identity.host}/${identity.owner}/${identity.repo}/${item.type === 'pr' ? 'pulls' : 'issues'}/${item.number}`
-        : undefined
-    case 'jira':
-      return identity.siteUrl && identifier
-        ? `${identity.siteUrl.replace(/\/+$/, '')}/browse/${identifier}`
-        : undefined
-    case 'linear':
-      return undefined
-  }
+  return resolveExternalReferenceUrl(item, identifier)
 }
 
 /** Provider-proven external identity, or undefined when the source cannot be proven. */

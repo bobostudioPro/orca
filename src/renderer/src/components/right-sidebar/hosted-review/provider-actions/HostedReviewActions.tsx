@@ -25,6 +25,7 @@ import { runWorktreeDelete } from '../../../sidebar/workspace-actions/deletion/d
 import { getDeleteStateForWorktreeHost } from '../../../sidebar/workspace-actions/deletion/worktree-delete-state-host-match'
 import { presentGitLabMRMergeState } from './gitlab-mr-merge-state'
 import { presentGiteaPRMergeState } from './gitea-pr-merge-state'
+import { presentCnbPRMergeState } from './cnb-pr-merge-state'
 import {
   ClosedReviewActions,
   DraftReviewActions,
@@ -65,6 +66,7 @@ export default function HostedReviewActions({
   )
   const isGitLab = review.provider === 'gitlab'
   const isGitea = review.provider === 'gitea'
+  const isCnb = review.provider === 'cnb'
   const { shortLabel, reviewLabel } = localizedHostedReviewCopy(
     resolveSupportedHostedReviewCopyProvider(review.provider),
     t
@@ -97,6 +99,9 @@ export default function HostedReviewActions({
     }
     if (isGitea) {
       return { ...presentGiteaPRMergeState(review, t), autoMergeAction: null }
+    }
+    if (isCnb) {
+      return { ...presentCnbPRMergeState(review, t), autoMergeAction: null }
     }
     const presentation = presentGitHubPRMergeState(
       {
@@ -142,6 +147,7 @@ export default function HostedReviewActions({
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- translate() reads the UI language implicitly.
   }, [
     githubPR,
+    isCnb,
     isGitLab,
     review,
     stackMergeLabel,
@@ -152,13 +158,13 @@ export default function HostedReviewActions({
   ])
   const mergeMethods = useMemo(
     () =>
-      isGitea
+      isGitea || isCnb
         ? {
             defaultMethod: 'merge' as const,
             methods: ['merge', 'squash', 'rebase'] as const
           }
         : resolveGitHubPRMergeMethods(isGitLab ? null : (githubPR?.mergeMethodSettings ?? null)),
-    [githubPR?.mergeMethodSettings, isGitLab, isGitea]
+    [githubPR?.mergeMethodSettings, isGitLab, isGitea, isCnb]
   )
   const {
     merging,
@@ -174,8 +180,7 @@ export default function HostedReviewActions({
     review,
     githubPR,
     repo,
-    isGitLab,
-    isGitea,
+    provider: review.provider,
     shortLabel,
     reviewLabel,
     defaultMergeMethod: mergeMethods.defaultMethod,
@@ -214,7 +219,7 @@ export default function HostedReviewActions({
     )
   }
 
-  if (review.state === 'open') {
+  if (review.state === 'open' || (isCnb && review.state === 'draft')) {
     return (
       <div className="space-y-1.5">
         <TooltipProvider>

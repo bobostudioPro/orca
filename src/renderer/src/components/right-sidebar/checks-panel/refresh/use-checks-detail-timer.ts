@@ -19,7 +19,8 @@ export function useChecksDetailTimer({
   requestIdentity,
   fetchChecks,
   fetchGitLabDetails,
-  fetchGiteaDetails
+  fetchGiteaDetails,
+  fetchCnbDetails
 }: {
   model: ChecksPanelPollingInput
   modelRef: RefObject<ChecksPanelPollingInput>
@@ -28,10 +29,12 @@ export function useChecksDetailTimer({
   fetchChecks: ChecksPanelPollingState['fetchChecks']
   fetchGitLabDetails: ChecksPanelPollingState['fetchGitLabDetails']
   fetchGiteaDetails: ChecksPanelPollingState['fetchGiteaDetails']
+  fetchCnbDetails: ChecksPanelPollingState['fetchCnbDetails']
 }): void {
   const {
     activeGitLabReview,
     activeGiteaReview,
+    activeCnbReview,
     pr,
     prNumber,
     isPanelVisible,
@@ -44,8 +47,9 @@ export function useChecksDetailTimer({
   } = model
   const isGitLabReview = activeGitLabReview !== null
   const isGiteaReview = activeGiteaReview !== null
-  const isHostedReview = isGitLabReview || isGiteaReview
-  const activeReview = activeGitLabReview ?? activeGiteaReview
+  const isCnbReview = activeCnbReview !== null
+  const isHostedReview = isGitLabReview || isGiteaReview || isCnbReview
+  const activeReview = activeGitLabReview ?? activeGiteaReview ?? activeCnbReview
   // A new identity always schedules this timer's wake read, which settles what it resets. GitHub
   // comments have their own read (review data), so only a hosted-review read owns comments here.
   const [readIdentity, setReadIdentity] = useState(requestIdentity)
@@ -156,11 +160,13 @@ export function useChecksDetailTimer({
               ? fetchGitLabDetails(shown ? {} : { background: true })
               : isGiteaReview
                 ? fetchGiteaDetails(shown ? {} : { background: true })
-                : fetchChecks({
-                    force,
-                    ...(shown ? { wakeWslDistro: true } : {}),
-                    ...(background ? { background: true } : {})
-                  }),
+                : isCnbReview
+                  ? fetchCnbDetails(shown ? {} : { background: true })
+                  : fetchChecks({
+                      force,
+                      ...(shown ? { wakeWslDistro: true } : {}),
+                      ...(background ? { background: true } : {})
+                    }),
           () => {
             if (inFlightRef.current?.token === token) {
               inFlightRef.current = null
@@ -229,9 +235,11 @@ export function useChecksDetailTimer({
     fetchChecks,
     fetchGitLabDetails,
     fetchGiteaDetails,
+    fetchCnbDetails,
     isPanelVisible,
     isGitLabReview,
     isGiteaReview,
+    isCnbReview,
     isHostedReview,
     activeReview,
     prNumber,

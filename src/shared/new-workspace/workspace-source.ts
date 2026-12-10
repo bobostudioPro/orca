@@ -54,6 +54,8 @@ export type WorkspaceSourceSelectionKind =
   | 'gitlab-issue'
   | 'gitea-pr'
   | 'gitea-issue'
+  | 'cnb-pr'
+  | 'cnb-issue'
   | 'branch'
   | 'linear'
   | 'jira'
@@ -100,7 +102,7 @@ export function getWorkspaceSourceProvider(item: WorkspaceSourceItemLike): Works
     return 'gitlab'
   }
   if (item.type === 'pr' && /\/pulls\/\d+/.test(item.url)) {
-    return 'gitea'
+    return item.url.includes('cnb.cool') ? 'cnb' : 'gitea'
   }
   if (item.number === 0 && !item.url.includes('github.com')) {
     return 'linear'
@@ -228,9 +230,13 @@ export function buildWorkspaceSourceSelection(args: {
             ? linkedWorkItem.type === 'pr'
               ? 'gitea-pr'
               : 'gitea-issue'
-            : linkedWorkItem.type === 'pr'
-              ? 'github-pr'
-              : 'github-issue'
+            : provider === 'cnb'
+              ? linkedWorkItem.type === 'pr'
+                ? 'cnb-pr'
+                : 'cnb-issue'
+              : linkedWorkItem.type === 'pr'
+                ? 'github-pr'
+                : 'github-issue'
   return {
     kind,
     label:

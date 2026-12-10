@@ -8,8 +8,13 @@ import {
   mergePathSegments
 } from '../startup/shell-environment/hydrate-shell-path'
 import { getAzureDevOpsAuthStatus } from '../azure-devops/client'
+import type {
+  IntegrationAccountStatus,
+  TokenProviderPreflightStatus
+} from './token-provider-status'
 import { getBitbucketAuthStatus } from '../bitbucket/client'
 import { getGiteaAuthStatus } from '../gitea/client'
+import { getCnbAuthStatus } from '../cnb/client'
 import { _resetKnownHostsCache } from '../gitlab/projects/gitlab-known-host-probe'
 import { mergePersistedWindowsPathAsync } from '../pty/environment/windows-environment-path'
 import type { WslPreflightTarget } from '../ipc/preflight/preflight-wsl-agent-detection'
@@ -57,22 +62,10 @@ export type PreflightStatus = {
   gh: ProviderCliStatus
   // Optional for older git/gh-only clients; GitLab consumers gate on authenticated.
   glab?: ProviderCliStatus
-  bitbucket?: { configured: boolean; authenticated: boolean; account: string | null }
-  azureDevOps?: {
-    configured: boolean
-    authenticated: boolean
-    account: string | null
-    baseUrl: string | null
-    tokenConfigured: boolean
-  }
-  gitea?: {
-    configured: boolean
-    authenticated: boolean
-    account: string | null
-    baseUrl: string | null
-    baseUrlFromEnv?: boolean
-    tokenConfigured: boolean
-  }
+  bitbucket?: IntegrationAccountStatus
+  azureDevOps?: TokenProviderPreflightStatus
+  gitea?: TokenProviderPreflightStatus
+  cnb?: TokenProviderPreflightStatus
 }
 
 export { detectRemoteWindowsTerminalCapabilities }
@@ -318,7 +311,7 @@ async function executePreflightCheck(
     : cachedLocal?.result.gh.authenticated
 
   // Preserve unrelated integration results on an automatic retry.
-  const [git, gh, glab, bitbucket, azureDevOps, gitea] = await Promise.all([
+  const [git, gh, glab, bitbucket, azureDevOps, gitea, cnb] = await Promise.all([
     previousLocalStatus?.git ?? detectCommandRuntime('git', context),
     readProviderCliStatus(
       'gh',
@@ -329,7 +322,8 @@ async function executePreflightCheck(
     readProviderCliStatus('glab', isGlabAuthenticated, context, previousLocalStatus?.glab),
     previousLocalStatus ? previousLocalStatus.bitbucket : getBitbucketAuthStatus(),
     previousLocalStatus ? previousLocalStatus.azureDevOps : getAzureDevOpsAuthStatus(),
-    previousLocalStatus ? previousLocalStatus.gitea : getGiteaAuthStatus()
+    previousLocalStatus ? previousLocalStatus.gitea : getGiteaAuthStatus(),
+    previousLocalStatus ? previousLocalStatus.cnb : getCnbAuthStatus()
   ])
 
   const status = {
@@ -338,7 +332,8 @@ async function executePreflightCheck(
     glab: glab.status,
     bitbucket,
     azureDevOps,
-    gitea
+    gitea,
+    cnb
   }
   if (glab.absent) {
     nativeGlabAbsent.add(status)

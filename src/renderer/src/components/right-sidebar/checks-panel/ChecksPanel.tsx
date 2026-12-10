@@ -71,7 +71,8 @@ export default function ChecksPanel(): React.JSX.Element {
       ? getChecksPanelRefreshErrorBannerLine(model.prRefreshState.errorType, t)
       : null) ?? model.manualRefreshError
   const canReadDetails = Boolean(
-    model.repo && (model.prNumber || model.activeGitLabReview || model.activeGiteaReview)
+    model.repo &&
+    (model.prNumber || model.activeGitLabReview || model.activeGiteaReview || model.activeCnbReview)
   )
   const canShowLoading =
     showActive &&

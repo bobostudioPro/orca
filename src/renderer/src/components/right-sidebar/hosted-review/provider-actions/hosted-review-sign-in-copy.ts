@@ -36,6 +36,12 @@ export function authRequiredDetail(
       'Gitea / Forgejo is not authenticated. Next step: connect it in Settings > Integrations, or set ORCA_GITEA_TOKEN and ORCA_GITEA_API_BASE_URL in this environment.'
     )
   }
+  if (provider === 'cnb') {
+    return t(
+      'sourceControl.createReviewFailure.authRequiredCnb',
+      'CNB is not authenticated. Next step: connect it in Settings > Integrations, or set ORCA_CNB_TOKEN and ORCA_CNB_API_BASE_URL in this environment.'
+    )
+  }
   return t(
     'sourceControl.createReviewFailure.authRequiredVariable',
     '{{providerName}} is not authenticated. Next step: set {{variable}} in this environment.',
@@ -66,6 +72,12 @@ export function hostedReviewSignInHint(
     return t(
       'sourceControl.createReviewFailure.signInHintGitea',
       'Connect Gitea / Forgejo in Settings > Integrations'
+    )
+  }
+  if (supported === 'cnb') {
+    return t(
+      'sourceControl.createReviewFailure.signInHintCnb',
+      'Connect CNB in Settings > Integrations'
     )
   }
   return t(

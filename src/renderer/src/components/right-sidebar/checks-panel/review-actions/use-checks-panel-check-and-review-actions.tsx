@@ -42,6 +42,7 @@ export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndRe
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCnbPR,
     linkedGitLabMR,
     panelContextKey,
     panelContextKeyRef,
@@ -210,7 +211,8 @@ export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndRe
               linkedGitLabMR,
               linkedBitbucketPR,
               linkedAzureDevOpsPR,
-              linkedGiteaPR
+              linkedGiteaPR,
+              linkedCnbPR
             }).catch(() => null)
             if (!isCurrentRequestContext()) {
               return
@@ -333,6 +335,7 @@ export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndRe
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
+      linkedCnbPR,
       linkedGitLabMR,
       panelContextKey,
       prCacheKey,

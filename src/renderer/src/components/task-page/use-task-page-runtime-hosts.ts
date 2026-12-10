@@ -56,7 +56,10 @@ export function useTaskPageRuntimeHosts(model: TaskPageRepoSelectionModel) {
   }, [])
   const taskSourceRepoContexts = useMemo(
     () =>
-      taskSource === 'github' || taskSource === 'gitlab' || taskSource === 'gitea'
+      taskSource === 'github' ||
+      taskSource === 'gitlab' ||
+      taskSource === 'gitea' ||
+      taskSource === 'cnb'
         ? selectedRepos
             .map((repo) => getTaskPageRepoSourceContext(repo, taskSource))
             .filter((context): context is TaskSourceContext => context !== null)
@@ -93,7 +96,12 @@ export function useTaskPageRuntimeHosts(model: TaskPageRepoSelectionModel) {
     [hostRegistryById, t]
   )
   const runtimeTaskSourceHostIds = useMemo(() => {
-    if (taskSource !== 'github' && taskSource !== 'gitlab' && taskSource !== 'gitea') {
+    if (
+      taskSource !== 'github' &&
+      taskSource !== 'gitlab' &&
+      taskSource !== 'gitea' &&
+      taskSource !== 'cnb'
+    ) {
       return []
     }
     const hostIds = new Set<TaskSourceContext['hostId']>()

@@ -63,6 +63,8 @@ function getLinkedReviewNumberForProvider(
       return worktree.linkedAzureDevOpsPR ?? null
     case 'gitea':
       return worktree.linkedGiteaPR ?? null
+    case 'cnb':
+      return worktree.linkedCnbPR ?? null
     case 'unsupported':
       return null
   }

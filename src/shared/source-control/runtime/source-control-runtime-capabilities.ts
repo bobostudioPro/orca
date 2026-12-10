@@ -47,6 +47,12 @@ export const GITEA_HOSTED_REVIEW_UPDATE_REQUIRED_MESSAGE =
 export const GITEA_TASK_LIST_RUNTIME_CAPABILITY = 'gitea.taskList.v1' as const
 export const GITEA_TASK_LIST_UPDATE_REQUIRED_MESSAGE =
   'Gitea / Forgejo task lists require a newer Orca server. Update the server and try again.'
+export const CNB_HOSTED_REVIEW_RUNTIME_CAPABILITY = 'cnb.hostedReview.v1' as const
+export const CNB_HOSTED_REVIEW_UPDATE_REQUIRED_MESSAGE =
+  'CNB pull request details require a newer Orca server. Update the server and try again.'
+export const CNB_TASK_LIST_RUNTIME_CAPABILITY = 'cnb.taskList.v1' as const
+export const CNB_TASK_LIST_UPDATE_REQUIRED_MESSAGE =
+  'CNB task lists require a newer Orca server. Update the server and try again.'
 
 export const SOURCE_CONTROL_RUNTIME_CAPABILITIES = [
   GIT_HISTORY_REFS_CAPABILITY,
@@ -65,5 +71,7 @@ export const SOURCE_CONTROL_RUNTIME_CAPABILITIES = [
   GITLAB_MR_INVOLVEMENT_RUNTIME_CAPABILITY,
   BITBUCKET_CREDENTIALS_RUNTIME_CAPABILITY,
   GITEA_HOSTED_REVIEW_RUNTIME_CAPABILITY,
-  GITEA_TASK_LIST_RUNTIME_CAPABILITY
+  GITEA_TASK_LIST_RUNTIME_CAPABILITY,
+  CNB_HOSTED_REVIEW_RUNTIME_CAPABILITY,
+  CNB_TASK_LIST_RUNTIME_CAPABILITY
 ] as const

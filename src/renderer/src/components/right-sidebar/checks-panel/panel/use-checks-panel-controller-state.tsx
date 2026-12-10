@@ -241,11 +241,9 @@ export function useChecksPanelControllerState() {
   )
   const ownerSettings = useMemo<AppState['settings']>(
     () =>
-      !settings
-        ? settings
-        : runtimeEnvironmentId
-          ? { ...settings, activeRuntimeEnvironmentId: runtimeEnvironmentId }
-          : { ...settings, activeRuntimeEnvironmentId: null },
+      settings
+        ? { ...settings, activeRuntimeEnvironmentId: runtimeEnvironmentId || null }
+        : settings,
     [runtimeEnvironmentId, settings]
   )
   // Route Git by workspace ownership rather than focused server.
@@ -273,6 +271,7 @@ export function useChecksPanelControllerState() {
     linkedBitbucketPR: activeWorktree?.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: activeWorktree?.linkedAzureDevOpsPR ?? null,
     linkedGiteaPR: activeWorktree?.linkedGiteaPR ?? null,
+    linkedCnbPR: activeWorktree?.linkedCnbPR ?? null,
     runtimeEnvironmentId,
     repoConnectionId,
     localExecutionScope,

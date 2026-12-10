@@ -32,6 +32,7 @@ export function migrateLoadedTaskProviderSettings(args: {
   defaultTaskSource: unknown
   jiraDefaulted: boolean
   giteaDefaulted: boolean
+  cnbDefaulted: boolean
   markNeedsSave: () => void
 }): TaskProviderSettings {
   const raw = normalizeTaskProviderSettings({
@@ -46,5 +47,9 @@ export function migrateLoadedTaskProviderSettings(args: {
   if (gitea.needsSave) {
     args.markNeedsSave()
   }
-  return gitea.settings
+  const cnb = migrateVisibleTaskProvider(gitea.settings, 'cnb', args.cnbDefaulted)
+  if (cnb.needsSave) {
+    args.markNeedsSave()
+  }
+  return cnb.settings
 }

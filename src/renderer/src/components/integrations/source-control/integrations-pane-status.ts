@@ -5,7 +5,7 @@ export type GlabStatus = GhStatus
 export type BitbucketStatus = 'checking' | 'connected' | 'not-configured' | 'not-authenticated'
 export type AzureDevOpsStatus = 'checking' | 'configured' | 'not-configured' | 'not-authenticated'
 export type GiteaStatus = 'checking' | 'configured' | 'not-configured' | 'not-authenticated'
-export type PreflightRefreshProvider = 'gh' | 'glab' | 'bitbucket' | 'azureDevOps' | 'gitea'
+export type PreflightRefreshProvider = 'gh' | 'glab' | 'bitbucket' | 'azureDevOps' | 'gitea' | 'cnb'
 
 export type PreflightIntegrationStatuses = {
   ghStatus: GhStatus
@@ -20,6 +20,11 @@ export type PreflightIntegrationStatuses = {
   giteaBaseUrl: string | null
   giteaBaseUrlFromEnv: boolean
   giteaTokenConfigured: boolean
+  cnbStatus: GiteaStatus
+  cnbAccount: string | null
+  cnbBaseUrl: string | null
+  cnbBaseUrlFromEnv: boolean
+  cnbTokenConfigured: boolean
 }
 
 type TokenApiPreflightStatus = {
@@ -110,13 +115,19 @@ export function getPreflightIntegrationStatuses(
       giteaAccount: null,
       giteaBaseUrl: null,
       giteaBaseUrlFromEnv: false,
-      giteaTokenConfigured: false
+      giteaTokenConfigured: false,
+      cnbStatus: 'checking',
+      cnbAccount: null,
+      cnbBaseUrl: null,
+      cnbBaseUrlFromEnv: false,
+      cnbTokenConfigured: false
     }
   }
 
   const bitbucket = preflightStatus.bitbucket
   const azureDevOps = preflightStatus.azureDevOps
   const gitea = preflightStatus.gitea
+  const cnb = preflightStatus.cnb
   return {
     ghStatus: maybeChecking('gh', refreshingProviders, ghStatusFromPreflight(preflightStatus.gh)),
     glabStatus: maybeChecking(
@@ -141,6 +152,11 @@ export function getPreflightIntegrationStatuses(
     giteaAccount: gitea?.account ?? null,
     giteaBaseUrl: gitea?.baseUrl ?? null,
     giteaBaseUrlFromEnv: gitea?.baseUrlFromEnv === true,
-    giteaTokenConfigured: gitea?.tokenConfigured ?? false
+    giteaTokenConfigured: gitea?.tokenConfigured ?? false,
+    cnbStatus: maybeChecking('cnb', refreshingProviders, giteaStatusFromPreflight(cnb)),
+    cnbAccount: cnb?.account ?? null,
+    cnbBaseUrl: cnb?.baseUrl ?? null,
+    cnbBaseUrlFromEnv: cnb?.baseUrlFromEnv === true,
+    cnbTokenConfigured: cnb?.tokenConfigured ?? false
   }
 }

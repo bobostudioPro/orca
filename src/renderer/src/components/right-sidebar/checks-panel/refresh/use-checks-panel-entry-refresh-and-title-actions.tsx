@@ -1,7 +1,8 @@
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import React, { useCallback, useEffect, useRef } from 'react'
 import { ENTRY_REFRESH_GRACE_MS, shouldEntryRefresh } from './checks-entry-refresh'
-import { refreshGiteaHostedReviewAfterMutation } from './gitea-hosted-review-refresh'
+import { refreshGitLabHostedReviewAfterMutation } from './gitlab-hosted-review-refresh'
+import { refreshWorkItemHostedReviewAfterMutation } from './work-item-hosted-review-refresh'
 import { saveHostedReviewTitle } from './hosted-review-title-save'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
 
@@ -15,6 +16,7 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
   ChecksPanelContextState,
   | 'activeGitLabReview'
   | 'activeGiteaReview'
+  | 'activeCnbReview'
   | 'activeReview'
   | 'clearTitleInputFocusTimer'
   | 'fallbackGitHubPRNumber'
@@ -22,9 +24,11 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
   | 'isFolder'
   | 'isGitLabReviewContext'
   | 'isGiteaReviewContext'
+  | 'isCnbReviewContext'
   | 'linkedAzureDevOpsPR'
   | 'linkedBitbucketPR'
   | 'linkedGiteaPR'
+  | 'linkedCnbPR'
   | 'linkedGitLabMR'
   | 'linkedPR'
   | 'pr'
@@ -54,7 +58,10 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
     | 'titleInputRef'
   > &
   Pick<ChecksPanelReviewState, 'checksFetchedAt' | 'commentsFetchedAt' | 'prFetchedAt'> &
-  Pick<ChecksPanelPollingState, 'fetchChecks' | 'fetchGitLabDetails' | 'fetchGiteaDetails'> &
+  Pick<
+    ChecksPanelPollingState,
+    'fetchChecks' | 'fetchGitLabDetails' | 'fetchGiteaDetails' | 'fetchCnbDetails'
+  > &
   Pick<ChecksPanelReviewDataState, 'fetchComments'>
 
 export function useChecksPanelEntryRefreshAndTitleActions(
@@ -63,6 +70,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
   const {
     activeGitLabReview,
     activeGiteaReview,
+    activeCnbReview,
     activeReview,
     activeWorktree,
     activeWorktreeId,
@@ -76,16 +84,19 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     fetchComments,
     fetchGitLabDetails,
     fetchGiteaDetails,
+    fetchCnbDetails,
     fetchHostedReviewForBranch,
     fetchPRForBranch,
     hostedReviewCacheKey,
     isFolder,
     isGitLabReviewContext,
     isGiteaReviewContext,
+    isCnbReviewContext,
     isPanelVisible,
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCnbPR,
     linkedGitLabMR,
     linkedPR,
     mountedRef,
@@ -111,7 +122,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
         return
       }
       // Tab entry is automatic: preserve rate-limit guards and force only panes already known stale.
-      if (isGitLabReviewContext || isGiteaReviewContext) {
+      if (isGitLabReviewContext || isGiteaReviewContext || isCnbReviewContext) {
         void fetchHostedReviewForBranch(repo.path, branch, {
           force: true,
           repoId: repo.id,
@@ -122,13 +133,16 @@ export function useChecksPanelEntryRefreshAndTitleActions(
           linkedGitLabMR,
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
-          linkedGiteaPR
+          linkedGiteaPR,
+          linkedCnbPR
         })
         // Entering the tab is a user act: it may start a stopped WSL distro (E9).
         if (activeGitLabReview) {
           void fetchGitLabDetails()
         } else if (activeGiteaReview) {
           void fetchGiteaDetails()
+        } else if (activeCnbReview) {
+          void fetchCnbDetails()
         }
         return
       }
@@ -143,6 +157,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     [
       activeGitLabReview,
       activeGiteaReview,
+      activeCnbReview,
       activeWorktree?.head,
       activeWorktreeId,
       branch,
@@ -152,12 +167,15 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       fetchComments,
       fetchGitLabDetails,
       fetchGiteaDetails,
+      fetchCnbDetails,
       fetchHostedReviewForBranch,
       isGitLabReviewContext,
       isGiteaReviewContext,
+      isCnbReviewContext,
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
+      linkedCnbPR,
       linkedGitLabMR,
       linkedPR,
       repo
@@ -168,7 +186,9 @@ export function useChecksPanelEntryRefreshAndTitleActions(
   const entryKey =
     isPanelVisible && repo && !isFolder && branch
       ? `${activeWorktreeId ?? ''}::${
-          activeGitLabReview || activeGiteaReview ? hostedReviewCacheKey : prCacheKey
+          activeGitLabReview || activeGiteaReview || activeCnbReview
+            ? hostedReviewCacheKey
+            : prCacheKey
         }`
       : ''
   const lastEntryKeyRef = useRef<string>('')
@@ -225,50 +245,29 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     const requestContextKey = panelContextKey
     const isRequestCurrent = (): boolean => panelContextKeyRef.current === requestContextKey
     if (activeReview?.provider === 'gitlab') {
-      const refreshedReview = await refreshHostedReviewCard(fetchHostedReviewForBranch, {
-        repoPath: repo.path,
-        repoId: repo.id,
-        repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
-        branch,
-        currentHeadOid: activeWorktree?.head ?? null,
-        userRefresh: true,
-        linkedGitHubPR: linkedPR,
-        fallbackGitHubPR: fallbackGitHubPRNumber,
-        linkedGitLabMR,
-        linkedBitbucketPR,
-        linkedAzureDevOpsPR,
-        linkedGiteaPR
-      }).catch(() => null)
-      const refreshedGitLabReview =
-        refreshedReview?.provider === 'gitlab' ? refreshedReview : activeGitLabReview
-      if (refreshedGitLabReview) {
-        await fetchGitLabDetails({
-          mrNumberOverride: refreshedGitLabReview.number,
-          headShaOverride: refreshedGitLabReview.headSha,
-          projectRefOverride: refreshedGitLabReview.gitlabProject,
-          // Why: not commitAsCurrent — an old or fallback MR must not claim the review the panel now shows; the
-          // result-key check lets details land only on the selected review, and a new selection loads its own.
-          isRequestCurrent
-        })
-      }
-      return
-    }
-    if (activeReview?.provider === 'gitea') {
-      await refreshGiteaHostedReviewAfterMutation({
-        model: {
-          activeGiteaReview,
-          fallbackGitHubPRNumber,
-          linkedAzureDevOpsPR,
-          linkedBitbucketPR,
-          linkedGiteaPR,
-          linkedGitLabMR,
-          linkedPR
-        },
+      await refreshGitLabHostedReviewAfterMutation({
+        activeGitLabReview,
         repo,
         branch,
         worktree: activeWorktree,
+        fallbackGitHubPRNumber,
         fetchHostedReviewForBranch,
-        fetchGiteaDetails,
+        fetchGitLabDetails,
+        isRequestCurrent
+      })
+      return
+    }
+    if (activeReview?.provider === 'gitea' || activeReview?.provider === 'cnb') {
+      const provider = activeReview.provider
+      await refreshWorkItemHostedReviewAfterMutation({
+        provider,
+        activeReview: provider === 'gitea' ? activeGiteaReview : activeCnbReview,
+        repo,
+        branch,
+        worktree: activeWorktree,
+        fallbackGitHubPRNumber,
+        fetchHostedReviewForBranch,
+        fetchDetails: provider === 'gitea' ? fetchGiteaDetails : fetchCnbDetails,
         isRequestCurrent
       })
       return
@@ -294,11 +293,13 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       linkedGitLabMR,
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
-      linkedGiteaPR
+      linkedGiteaPR,
+      linkedCnbPR
     }).catch(() => null)
   }, [
     activeGitLabReview,
     activeGiteaReview,
+    activeCnbReview,
     activeReview?.provider,
     activeWorktree,
     activeWorktreeId,
@@ -306,11 +307,13 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     fallbackGitHubPRNumber,
     fetchGitLabDetails,
     fetchGiteaDetails,
+    fetchCnbDetails,
     fetchHostedReviewForBranch,
     fetchPRForBranch,
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCnbPR,
     linkedGitLabMR,
     linkedPR,
     panelContextKey,

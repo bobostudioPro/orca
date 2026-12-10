@@ -16,6 +16,8 @@ import { useTaskPageProviderMetadata } from './use-task-page-provider-metadata'
 import { useTaskPageGitLabLoading } from './gitlab/use-task-page-gitlab-loading'
 import { useTaskPageGiteaLoading } from './gitea/use-task-page-gitea-loading'
 import { useTaskPageGiteaCheckHydration } from './gitea/use-task-page-gitea-check-hydration'
+import { useTaskPageCnbLoading } from './cnb/use-task-page-cnb-loading'
+import { useTaskPageCnbCheckHydration } from './cnb/use-task-page-cnb-check-hydration'
 import { useTaskPageLinearListSelection } from './linear/issues/use-task-page-linear-list-selection'
 import { useTaskPageLinearListProjection } from './linear/issues/use-task-page-linear-list-projection'
 import { useTaskPageLinearBoard } from './linear/issues/use-task-page-linear-board'
@@ -59,7 +61,9 @@ export default function TaskPage(): React.JSX.Element {
   const stage13 = useTaskPageResumeRestoration(stage12)
   const stage14 = useTaskPageProviderMetadata(stage13)
   const stage15 = useTaskPageGitLabLoading(stage14)
-  const stage15b = useTaskPageGiteaCheckHydration(useTaskPageGiteaLoading(stage15))
+  const stage15b = useTaskPageCnbCheckHydration(
+    useTaskPageCnbLoading(useTaskPageGiteaCheckHydration(useTaskPageGiteaLoading(stage15)))
+  )
   const stage16 = useTaskPageLinearListSelection(stage15b)
   const stage17 = useTaskPageLinearListProjection(stage16)
   const stage18 = useTaskPageLinearBoard(stage17)

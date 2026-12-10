@@ -180,7 +180,8 @@ const HostOwnedSettingsSchema = z.object({
   orchestrationWorkerAutoReleaseEnabled: z.boolean(),
   // The host that runs a worker answers its permission prompts, so the value must live there.
   orchestrationCoordinatorApprovalsEnabled: z.boolean(),
-  giteaApiBaseUrl: z.string().nullable()
+  giteaApiBaseUrl: z.string().nullable(),
+  cnbApiBaseUrl: z.string().nullable()
 } satisfies { [K in keyof GlobalSettings]?: z.ZodType<Exclude<GlobalSettings[K], undefined>> })
 
 export type HostOwnedSettings = z.output<typeof HostOwnedSettingsSchema>
@@ -217,7 +218,8 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   nestedWorkerMaxDepth: NESTED_WORKER_MAX_DEPTH_DEFAULT,
   orchestrationWorkerAutoReleaseEnabled: true,
   orchestrationCoordinatorApprovalsEnabled: false,
-  giteaApiBaseUrl: null
+  giteaApiBaseUrl: null,
+  cnbApiBaseUrl: null
 }
 
 export const HOST_OWNED_SETTING_KEYS = HostOwnedSettingsSchema.keyof().options

@@ -28,6 +28,7 @@ type LinkedReviewNumbers = {
   linkedBitbucketPR: number | null
   linkedAzureDevOpsPR: number | null
   linkedGiteaPR: number | null
+  linkedCnbPR?: number | null
 }
 
 export type WorktreeCardPrDisplay =
@@ -64,6 +65,8 @@ function getLinkedReviewNumber(
       return links.linkedAzureDevOpsPR
     case 'gitea':
       return links.linkedGiteaPR
+    case 'cnb':
+      return links.linkedCnbPR ?? null
   }
 }
 

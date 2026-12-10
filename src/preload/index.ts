@@ -33,6 +33,7 @@ import { ghApi } from './api/github/gh-bridge'
 import { hostedReviewApi } from './api/hosted-review/hosted-review-bridge'
 import { glApi } from './api/gitlab/gitlab'
 import { giteaApi } from './api/gitea/gitea'
+import { cnbApi } from './api/cnb/cnb'
 import { bitbucketApi } from './api/hosted-review/bitbucket-bridge'
 import { linearApi } from './api/work-items/linear-bridge'
 import { jiraApi } from './api/work-items/jira-bridge'
@@ -149,6 +150,7 @@ const api = {
   hostedReview: hostedReviewApi,
   gl: glApi,
   gitea: giteaApi,
+  cnb: cnbApi,
   bitbucket: bitbucketApi,
   linear: linearApi,
   jira: jiraApi,

@@ -31,6 +31,7 @@ export function normalizeWorkspaceLinkedItem(value: unknown): WorkspaceLinkedIte
     raw.provider !== 'github' &&
     raw.provider !== 'gitlab' &&
     raw.provider !== 'gitea' &&
+    raw.provider !== 'cnb' &&
     raw.provider !== 'linear' &&
     raw.provider !== 'jira'
   ) {

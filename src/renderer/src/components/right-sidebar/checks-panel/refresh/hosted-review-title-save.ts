@@ -4,6 +4,7 @@ import { forgeOwnerHostIdForWorkspace } from '@/runtime/source-control/forge/for
 import { translate } from '@/i18n/i18n'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 import { saveGiteaHostedReviewTitle } from '../../hosted-review/provider-actions/hosted-review-gitea-actions'
+import { saveCnbHostedReviewTitle } from '../../hosted-review/provider-actions/hosted-review-cnb-actions'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -40,6 +41,18 @@ export async function saveHostedReviewTitle(args: {
     }
     if (args.review.provider === 'gitea') {
       const result = await saveGiteaHostedReviewTitle({
+        repo: args.repo,
+        worktree: args.worktree,
+        prNumber: args.review.number,
+        title: args.title
+      })
+      if (!result.ok) {
+        toast.error(codeHostErrorText(result))
+      }
+      return result.ok
+    }
+    if (args.review.provider === 'cnb') {
+      const result = await saveCnbHostedReviewTitle({
         repo: args.repo,
         worktree: args.worktree,
         prNumber: args.review.number,

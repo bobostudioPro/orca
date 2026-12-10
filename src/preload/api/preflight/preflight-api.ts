@@ -26,6 +26,14 @@ export type PreflightStatus = {
     baseUrlFromEnv?: boolean
     tokenConfigured: boolean
   }
+  cnb?: {
+    configured: boolean
+    authenticated: boolean
+    account: string | null
+    baseUrl: string | null
+    baseUrlFromEnv?: boolean
+    tokenConfigured: boolean
+  }
 }
 
 export type RefreshAgentsResult = {

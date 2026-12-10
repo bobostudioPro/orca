@@ -21,7 +21,9 @@ export function checksPanelManualRefreshProvider(
           ? 'azure-devops'
           : model.linkedGiteaPR != null
             ? 'gitea'
-            : model.hostedReviewCreateProvider)
+            : model.linkedCnbPR != null
+              ? 'cnb'
+              : model.hostedReviewCreateProvider)
   )
 }
 
@@ -83,7 +85,8 @@ export function refreshHostedReviewForClick(
     linkedGitLabMR: model.linkedGitLabMR,
     linkedBitbucketPR: model.linkedBitbucketPR,
     linkedAzureDevOpsPR: model.linkedAzureDevOpsPR,
-    linkedGiteaPR: model.linkedGiteaPR
+    linkedGiteaPR: model.linkedGiteaPR,
+    linkedCnbPR: model.linkedCnbPR
   })
 }
 
@@ -97,8 +100,10 @@ export async function refreshChecksPanelHostedReview(
     branch,
     activeGitLabReview,
     activeGiteaReview,
+    activeCnbReview,
     fetchGitLabDetails,
-    fetchGiteaDetails
+    fetchGiteaDetails,
+    fetchCnbDetails
   } = model
   if (!repo || !branch) {
     return 'superseded'
@@ -112,7 +117,7 @@ export async function refreshChecksPanelHostedReview(
   if (!isCurrentRequest()) {
     return 'superseded'
   }
-  if (provider !== 'gitlab' && provider !== 'gitea') {
+  if (provider !== 'gitlab' && provider !== 'gitea' && provider !== 'cnb') {
     return 'review'
   }
   // The published card is the panel's selection. A newer lookup (a title save, say) can publish a
@@ -133,6 +138,25 @@ export async function refreshChecksPanelHostedReview(
       await fetchGiteaDetails({
         prNumberOverride: refreshedGiteaReview.number,
         headShaOverride: refreshedGiteaReview.headSha,
+        commitAsCurrent: true,
+        isRequestCurrent: isCurrentRequest
+      })
+      return 'review'
+    }
+    return 'no-review'
+  }
+  if (provider === 'cnb') {
+    const refreshedCnbReview = published
+      ? published.data?.provider === 'cnb'
+        ? published.data
+        : null
+      : refreshedReview?.provider === 'cnb'
+        ? refreshedReview
+        : activeCnbReview
+    if (refreshedCnbReview) {
+      await fetchCnbDetails({
+        prNumberOverride: refreshedCnbReview.number,
+        headShaOverride: refreshedCnbReview.headSha,
         commitAsCurrent: true,
         isRequestCurrent: isCurrentRequest
       })

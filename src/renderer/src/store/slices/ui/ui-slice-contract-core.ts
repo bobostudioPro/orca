@@ -7,6 +7,7 @@ import type { AppState } from '../../types'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
 import type { GiteaWorkItem } from '../../../../../shared/gitea/gitea-types'
+import type { CnbWorkItem } from '../../../../../shared/cnb/cnb-types'
 import type { JiraIssue } from '../../../../../shared/jira/jira-types'
 import type { LinearIssue } from '../../../../../shared/linear/issue-types'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
@@ -91,6 +92,9 @@ export type TaskPageData = {
   openGiteaWorkItem?: GiteaWorkItem
   openGiteaSourceContext?: TaskSourceContext | null
   openGiteaInitialTab?: 'conversation' | 'checks' | 'files'
+  openCnbWorkItem?: CnbWorkItem
+  openCnbSourceContext?: TaskSourceContext | null
+  openCnbInitialTab?: 'conversation' | 'checks' | 'files'
   openLinearIssue?: LinearIssue
   openLinearSourceContext?: TaskSourceContext | null
   openJiraIssue?: JiraIssue
@@ -109,7 +113,7 @@ export type NewWorkspaceDraft = {
   note: string
   attachments: string[]
   linkedWorkItem: {
-    provider?: 'github' | 'gitlab' | 'gitea' | 'linear' | 'jira'
+    provider?: 'github' | 'gitlab' | 'gitea' | 'cnb' | 'linear' | 'jira'
     type: 'issue' | 'pr' | 'mr'
     number: number
     title: string

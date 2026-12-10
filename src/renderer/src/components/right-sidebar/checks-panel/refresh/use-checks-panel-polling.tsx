@@ -1,6 +1,8 @@
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useChecksDetailTimer } from './use-checks-detail-timer'
-import { useGiteaDetailsFetch } from './use-gitea-details-fetch'
+import { useWorkItemDetailsFetch } from './use-work-item-details-fetch'
+import { fetchGiteaPRDetailsForChecks } from '../review-data/gitea-review-client'
+import { fetchCnbPRDetailsForChecks } from '../review-data/cnb-review-client'
 import {
   ChecksDetailPollingPolicy,
   nextChecksPollBackoffMs
@@ -32,6 +34,7 @@ export type ChecksPanelPollingInput = Pick<
   ChecksPanelContextState,
   | 'activeGitLabReview'
   | 'activeGiteaReview'
+  | 'activeCnbReview'
   | 'hostedReviewCacheKey'
   | 'pr'
   | 'prCacheKey'
@@ -67,6 +70,7 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
   const {
     activeGitLabReview,
     activeGiteaReview,
+    activeCnbReview,
     pr,
     prNumber,
     prCacheKey,
@@ -74,7 +78,7 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     repo,
     hostedReviewCacheKey
   } = model
-  const hostedReview = activeGitLabReview ?? activeGiteaReview
+  const hostedReview = activeGitLabReview ?? activeGiteaReview ?? activeCnbReview
   const requestIdentity = JSON.stringify([
     repo?.id,
     repo?.path,
@@ -333,7 +337,20 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     []
   )
 
-  const fetchGiteaDetails = useGiteaDetailsFetch({ modelRef, policyRef })
+  const fetchGiteaDetails = useWorkItemDetailsFetch({
+    modelRef,
+    policyRef,
+    provider: 'gitea',
+    fetchDetails: fetchGiteaPRDetailsForChecks,
+    logLabel: 'Gitea / Forgejo'
+  })
+  const fetchCnbDetails = useWorkItemDetailsFetch({
+    modelRef,
+    policyRef,
+    provider: 'cnb',
+    fetchDetails: fetchCnbPRDetailsForChecks,
+    logLabel: 'CNB'
+  })
 
   useChecksDetailTimer({
     model,
@@ -342,10 +359,11 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     requestIdentity,
     fetchChecks,
     fetchGitLabDetails,
-    fetchGiteaDetails
+    fetchGiteaDetails,
+    fetchCnbDetails
   })
 
-  return { fetchChecks, fetchGitLabDetails, fetchGiteaDetails }
+  return { fetchChecks, fetchGitLabDetails, fetchGiteaDetails, fetchCnbDetails }
 }
 
 export type ChecksPanelPollingState = ReturnType<typeof useChecksPanelPolling>

@@ -1,5 +1,6 @@
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { normalizeGiteaApiBaseUrlSetting } from '../../../shared/source-control/gitea-settings'
+import { normalizeCnbApiBaseUrlSetting } from '../../../shared/source-control/cnb-settings'
 import { mergeLegacyCommitMessageAiIntoSourceControlAi } from '../../../shared/source-control/ai/settings/source-control-ai-legacy-reconciliation'
 import { projectSourceControlAiToLegacyCommitMessageAi } from '../../../shared/source-control/ai/settings/source-control-ai-legacy-projection'
 import { normalizeSourceControlAiSettings } from '../../../shared/source-control/ai/settings/source-control-ai-settings'
@@ -54,6 +55,9 @@ export function reconcileSourceControlSettingsUpdate(
 ): void {
   if ('giteaApiBaseUrl' in updates) {
     updates.giteaApiBaseUrl = normalizeGiteaApiBaseUrlSetting(updates.giteaApiBaseUrl)
+  }
+  if ('cnbApiBaseUrl' in updates) {
+    updates.cnbApiBaseUrl = normalizeCnbApiBaseUrlSetting(updates.cnbApiBaseUrl)
   }
   if ('sourceControlAi' in updates) {
     updates.sourceControlAi = retireLegacyInstructionsForClearedTextActionRecipes(

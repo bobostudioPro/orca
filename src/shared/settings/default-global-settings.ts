@@ -23,7 +23,7 @@ import { DEFAULT_SOURCE_CONTROL_GROUP_ORDER } from '../source-control/listing/so
 import { DESKTOP_TERMINAL_SCROLLBACK_ROWS_DEFAULT } from '../terminal/replay/terminal-scrollback-policy'
 import { NESTED_WORKER_MAX_DEPTH_DEFAULT } from '../orchestration/workers/nested-worker-depth'
 import { getDefaultWorkspaceCleanupRules } from '../workspace-cleanup/workspace-cleanup-policy'
-
+import { DEFAULT_FORGE_TASK_SOURCE_SETTINGS } from '../source-control/forge-settings-defaults'
 export function buildDefaultSettings(args: {
   workspaceDir: string
   appFontFamily: string
@@ -230,14 +230,12 @@ export function buildDefaultSettings(args: {
     activeClaudeManagedAccountId: null,
     terminalScopeHistoryByWorktree: true,
     terminalHiddenViewParking: true,
-    // Default-on kill switches use !== false so older persisted settings retain behavior.
-    terminalSshViewParking: true,
+    terminalSshViewParking: true, // Default-on kill switches use !== false so older settings keep them.
     terminalHiddenWorktreeRetentionBudget: true,
     browserGuestWorktreeRetentionBudget: true,
     browserMemorySaverHours: DEFAULT_BROWSER_MEMORY_SAVER_HOURS,
     agentBrowserUseEnabled: true,
-    giteaApiBaseUrl: null,
-    visibleTaskProvidersDefaultedForGitea: true,
+    ...DEFAULT_FORGE_TASK_SOURCE_SETTINGS,
     terminalMainSideEffectAuthority: true,
     terminalHiddenDeliveryGate: true,
     terminalModelQueryAuthority: true,

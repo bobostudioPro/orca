@@ -42,9 +42,16 @@ export function ChecksPanelReviewHeader({
   const t = useTranslate()
   const isGitLab = review.provider === 'gitlab'
   const isGitea = review.provider === 'gitea'
+  const isCnb = review.provider === 'cnb'
   const reviewNumberLabel = isGitLab ? `!${review.number}` : `#${review.number}`
   const ReviewIcon = isGitLab ? GitMerge : PullRequestIcon
-  const reviewHostLabel = isGitLab ? 'GitLab' : isGitea ? 'Gitea / Forgejo' : 'GitHub'
+  const reviewHostLabel = isGitLab
+    ? 'GitLab'
+    : isGitea
+      ? 'Gitea / Forgejo'
+      : isCnb
+        ? 'CNB'
+        : 'GitHub'
   const moreActionsLabel = isGitLab
     ? t('auto.components.right.sidebar.ChecksPanel.gitlabMoreActions', 'More MR actions')
     : t('auto.components.right.sidebar.ChecksPanel.653c105ecc', 'More PR actions')

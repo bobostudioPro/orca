@@ -2,6 +2,7 @@ import {
   AzureDevOpsIntegrationCard,
   GiteaIntegrationCard
 } from '../../integrations/source-control/token-source-control-integration-cards'
+import { CnbIntegrationCard } from '../../integrations/source-control/cnb-integration-card'
 import { BitbucketIntegrationCard } from '../../integrations/source-control/bitbucket-integration-card'
 import {
   GitHubIntegrationCard,
@@ -65,6 +66,9 @@ export function IntegrationsPane({
           </ProviderRow>
           <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitea}>
             <GiteaIntegrationCard />
+          </ProviderRow>
+          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.cnb}>
+            <CnbIntegrationCard />
           </ProviderRow>
         </SettingsGroup>
 

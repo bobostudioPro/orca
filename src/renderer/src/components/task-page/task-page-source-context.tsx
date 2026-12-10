@@ -12,6 +12,7 @@ import type {
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
 import type { GiteaWorkItem } from '../../../../shared/gitea/gitea-types'
+import type { CnbWorkItem } from '../../../../shared/cnb/cnb-types'
 import type { JiraIssue } from '../../../../shared/jira/jira-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { selectGitHubTaskRepos } from '../../../../shared/work-items/task-repo-selection'
@@ -64,6 +65,16 @@ export function getGitLabWorkItemWorkspaceSeed(item: GitLabWorkItem): string {
     getLinkedWorkItemWorkspaceName({
       type: item.type,
       provider: 'gitlab',
+      number: item.number,
+      title: item.title
+    })?.seedName ?? getLinkedWorkItemSuggestedName(item)
+  )
+}
+export function getCnbWorkItemWorkspaceSeed(item: CnbWorkItem): string {
+  return (
+    getLinkedWorkItemWorkspaceName({
+      type: item.type,
+      provider: 'cnb',
       number: item.number,
       title: item.title
     })?.seedName ?? getLinkedWorkItemSuggestedName(item)

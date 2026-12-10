@@ -31,3 +31,22 @@ describe('Gitea task provider availability', () => {
     expect(normalizeVisibleTaskProviders(['gitea'])).toEqual(['gitea'])
   })
 })
+
+describe('CNB task provider availability', () => {
+  it('hides cnb until a server is configured', () => {
+    expect(
+      filterAvailableTaskProviders(['github', 'cnb'], {
+        gitlabInstalled: false,
+        linearConnected: false,
+        cnbConfigured: false
+      })
+    ).toEqual(['github'])
+    expect(
+      filterAvailableTaskProviders(['github', 'cnb'], {
+        gitlabInstalled: false,
+        linearConnected: false,
+        cnbConfigured: true
+      })
+    ).toEqual(['github', 'cnb'])
+  })
+})

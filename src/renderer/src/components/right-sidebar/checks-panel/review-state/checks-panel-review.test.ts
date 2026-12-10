@@ -22,13 +22,19 @@ function select(hostedReview: HostedReviewInfo | null) {
     linkedGitLabMR: null,
     linkedBitbucketPR: null,
     linkedAzureDevOpsPR: null,
-    linkedGiteaPR: null
+    linkedGiteaPR: null,
+    linkedCnbPR: null
   })
 }
 
 describe('selectChecksPanelReview', () => {
   it('promotes a Gitea / Forgejo hosted review into the panel', () => {
     expect(select(giteaReview)).toBe(giteaReview)
+  })
+
+  it('promotes a CNB hosted review into the panel', () => {
+    const cnbReview: HostedReviewInfo = { ...giteaReview, provider: 'cnb' }
+    expect(select(cnbReview)).toBe(cnbReview)
   })
 
   it('still hides providers whose details the panel cannot read', () => {

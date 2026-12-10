@@ -6,11 +6,19 @@ import { forgeOwnerHostIdForWorkspace } from '@/runtime/source-control/forge/for
 import { isWslDistroNotRunningRefusal } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { checksPanelHostedReviewAsyncResultKey } from './checks-panel-async-result-key'
-import { fetchGiteaPRDetailsForChecks } from '../review-data/gitea-review-client'
 import { checksPanelLoadErrorMessage } from '../review-data/checks-panel-forge-owner'
 import type { ChecksPanelPollingInput } from './use-checks-panel-polling'
+import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
+import type { PRComment } from '../../../../../../shared/github/comments/comment-types'
 
-export type GiteaDetailsFetcher = (options?: {
+export type WorkItemDetailsProvider = 'gitea' | 'cnb'
+
+export type WorkItemDetails = {
+  checks: PRCheckDetail[]
+  comments: PRComment[]
+}
+
+export type WorkItemDetailsFetcher = (options?: {
   prNumberOverride?: number | null
   headShaOverride?: string | null
   commitAsCurrent?: boolean
@@ -18,13 +26,26 @@ export type GiteaDetailsFetcher = (options?: {
   background?: boolean
 }) => Promise<void>
 
-export function useGiteaDetailsFetch({
+export function useWorkItemDetailsFetch({
   modelRef,
-  policyRef
+  policyRef,
+  provider,
+  fetchDetails,
+  logLabel
 }: {
   modelRef: RefObject<ChecksPanelPollingInput>
   policyRef: RefObject<ChecksDetailPollingPolicy>
-}): GiteaDetailsFetcher {
+  provider: WorkItemDetailsProvider
+  fetchDetails: (args: {
+    repoPath: string
+    repoId?: string
+    prNumber: number
+    headSha?: string | null
+    repoOwnerExecutionHostId?: string
+    background?: boolean
+  }) => Promise<WorkItemDetails>
+  logLabel: string
+}): WorkItemDetailsFetcher {
   const loadingGenerationRef = useRef(0)
   return useCallback(
     async ({
@@ -42,6 +63,7 @@ export function useGiteaDetailsFetch({
     } = {}) => {
       const {
         activeGiteaReview,
+        activeCnbReview,
         repo,
         branch,
         hostedReviewCacheKey,
@@ -57,16 +79,17 @@ export function useGiteaDetailsFetch({
         pollIntervalRef,
         prevChecksRef
       } = modelRef.current
-      const targetNumber = prNumberOverride ?? activeGiteaReview?.number ?? null
+      const activeReview = provider === 'gitea' ? activeGiteaReview : activeCnbReview
+      const targetNumber = prNumberOverride ?? activeReview?.number ?? null
       const targetHeadSha =
-        headShaOverride === undefined ? (activeGiteaReview?.headSha ?? null) : headShaOverride
+        headShaOverride === undefined ? (activeReview?.headSha ?? null) : headShaOverride
       if (!repo || !targetNumber) {
         return
       }
       const requestKey = checksPanelHostedReviewAsyncResultKey(
         hostedReviewCacheKey,
         branch,
-        'gitea',
+        provider,
         targetNumber,
         undefined,
         targetHeadSha
@@ -84,12 +107,12 @@ export function useGiteaDetailsFetch({
       loadingGenerationRef.current = loadingGeneration
       setChecksLoading(true)
       setCommentsLoading(true)
-      const reportGiteaError = (err: unknown): void => {
+      const reportError = (err: unknown): void => {
         if (isRequestCurrent?.() === false || !isCurrentAsyncResult(requestKey)) {
           return
         }
         if (!isWslDistroNotRunningRefusal(err)) {
-          console.warn('Failed to fetch Gitea / Forgejo PR details:', err)
+          console.warn(`Failed to fetch ${logLabel} PR details:`, err)
         }
         const message = checksPanelLoadErrorMessage(err, getRepoExecutionHostId(repo))
         setChecksError(message)
@@ -100,13 +123,13 @@ export function useGiteaDetailsFetch({
       await runWithFinally(
         async () => {
           try {
-            const details = await fetchGiteaPRDetailsForChecks({
+            const details = await fetchDetails({
               repoPath: repo.path,
               repoId: repo.id,
               prNumber: targetNumber,
               headSha: targetHeadSha,
               repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(repo, activeWorktree),
-              background
+              ...(background ? { background: true } : {})
             })
             if (isRequestCurrent?.() === false || !isCurrentAsyncResult(requestKey)) {
               return
@@ -120,7 +143,7 @@ export function useGiteaDetailsFetch({
             )
             prevChecksRef.current = signature
           } catch (err) {
-            reportGiteaError(err)
+            reportError(err)
           }
         },
         () => {
@@ -134,6 +157,6 @@ export function useGiteaDetailsFetch({
         }
       )
     },
-    [modelRef, policyRef]
+    [modelRef, policyRef, provider, fetchDetails, logLabel]
   )
 }

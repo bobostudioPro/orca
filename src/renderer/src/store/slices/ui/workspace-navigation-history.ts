@@ -6,6 +6,7 @@ import type { JiraIssue } from '../../../../../shared/jira/jira-types'
 import type { LinearIssue } from '../../../../../shared/linear/issue-types'
 import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
 import type { GiteaWorkItem } from '../../../../../shared/gitea/gitea-types'
+import type { CnbWorkItem } from '../../../../../shared/cnb/cnb-types'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { isPersonWorkspaceKey } from '../../../../../shared/workspace/identity/person-workspace-key'
@@ -54,6 +55,13 @@ export type WorktreeNavHistoryTaskDetailEntry =
       kind: 'task-detail'
       source: 'gitea'
       workItem: GiteaWorkItem
+      sourceContext?: TaskSourceContext | null
+      initialTab?: 'conversation' | 'checks' | 'files'
+    }
+  | {
+      kind: 'task-detail'
+      source: 'cnb'
+      workItem: CnbWorkItem
       sourceContext?: TaskSourceContext | null
       initialTab?: 'conversation' | 'checks' | 'files'
     }

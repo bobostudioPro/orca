@@ -27,6 +27,13 @@ export function getHistoryEntryKey(entry: WorktreeNavHistoryEntry): string {
         : 'legacy'
     return `view:task-detail:gitlab:${sourceScope}:${entry.workItem.repoId}:${entry.workItem.type}:${entry.workItem.number}`
   }
+  if (entry.source === 'cnb') {
+    const sourceScope =
+      entry.sourceContext?.provider === 'cnb'
+        ? getTaskSourceCacheScope(entry.sourceContext)
+        : 'legacy'
+    return `view:task-detail:cnb:${sourceScope}:${entry.workItem.repoId}:${entry.workItem.type}:${entry.workItem.number}:${entry.initialTab ?? 'conversation'}`
+  }
   if (entry.source === 'gitea') {
     const sourceScope =
       entry.sourceContext?.provider === 'gitea'
