@@ -16,6 +16,7 @@ import {
   getGlabPartialHosts
 } from '../../gitlab/projects/gitlab-known-host-probe'
 import { parseGitLabProjectRef } from '../../gitlab/projects/project-ref-parser'
+import { getGiteaAuthConfig } from '../../gitea/auth-config'
 import { readCachedRemoteVerbose } from './remote-verbose-cache'
 import type { RemoteRefLocalGitOptions } from './remote-ref-probe-cache'
 
@@ -46,6 +47,29 @@ async function githubCandidateHost(
   return !hostname || isUnresolvedSshHostAlias(hostname) ? undefined : hostname
 }
 
+/** A remote on the configured Gitea / Forgejo server is not a possible GitHub Enterprise host. */
+function isConfiguredGiteaHost(host: string): boolean {
+  const { apiBaseUrl } = getGiteaAuthConfig()
+  if (!apiBaseUrl) {
+    return false
+  }
+  try {
+    return new URL(apiBaseUrl).hostname.toLowerCase() === host.toLowerCase()
+  } catch {
+    return false
+  }
+}
+
+function isGiteaRemoteUrl(url: string): boolean {
+  const identity = parseGitHubRemoteIdentity(url)
+  if (!identity) {
+    return false
+  }
+  return (
+    getPublicForgeProviderForHost(identity.host) === 'gitea' || isConfiguredGiteaHost(identity.host)
+  )
+}
+
 /** Call only after the requested provider found no usable source; unknown is never exclusion evidence. */
 export async function isTaskRepositoryIneligible(
   repoPath: string,
@@ -70,6 +94,10 @@ export async function isTaskRepositoryIneligible(
     if (remotes.length === 0) {
       return false
     }
+    // Why: a repo whose every remote is the configured Gitea / Forgejo server cannot be a GitHub source.
+    if (provider === 'github' && remotes.every(({ url }) => isGiteaRemoteUrl(url))) {
+      return true
+    }
     if (provider === 'github') {
       // Partial glab auth still proves the hosts that did log in.
       const gitLabHosts = [
@@ -92,6 +120,10 @@ export async function isTaskRepositoryIneligible(
         const owner = getPublicForgeProviderForHost(host)
         if (owner === 'github') {
           return false
+        }
+        // Why: a configured Gitea / Forgejo host cannot be GitHub Enterprise, so it is not unknown evidence.
+        if (owner === 'gitea' || isConfiguredGiteaHost(host)) {
+          continue
         }
         if (!owner) {
           enterpriseCandidates.add(host)

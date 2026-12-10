@@ -27,6 +27,7 @@ import {
 } from '@/components/task-page/github/refresh/task-page-github-work-item-quiet-adopt'
 import { stripRepoQualifiers } from '../../../../../../shared/work-items/task-query'
 import { getTaskPageRepoSourceContext } from '../../../../lib/work-items/task-repo-source-context'
+import { selectGitHubTaskRepos } from '../../../../../../shared/work-items/task-repo-selection'
 import type { GitHubWorkItem } from '../../../../../../shared/github/work-items/work-item-types'
 import { taskPageToGitHubApiPage } from '../../../../../../shared/work-items/work-item-pagination'
 import { useAppStore } from '@/store/index'
@@ -107,7 +108,7 @@ export function runTaskPageGitHubQuietRefresh(model: TaskPageGitHubQuietRefreshP
   const authorityPageItemKeys = pageItemKeys(quietPage)
   const visiblePageItemKeys = visiblePage === undefined ? undefined : pageItemKeys(visiblePage)
   const revalidatedItemKeys = new Set([...authorityPageItemKeys, ...(visiblePageItemKeys ?? [])])
-  const repoArgs = selectedRepos.map((r) => ({
+  const repoArgs = selectGitHubTaskRepos(selectedRepos).map((r) => ({
     repoId: r.id,
     path: r.path,
     executionHostId: r.executionHostId,

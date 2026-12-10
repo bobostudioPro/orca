@@ -12,6 +12,7 @@ import type { MainWorkItem } from '../map/work-item-field-coercion'
 import { buildWorkItemListRequest } from './work-item-list-request'
 import { buildSearchQueryString } from './work-item-search-query'
 import { searchWorkItemPage, usesGraphqlWorkItemSearch } from './work-item-search-page'
+import { canonicalGitHubSearchRepo } from './canonical-github-search-repo'
 
 type Actor = { __typename?: string; login: string; avatarUrl?: string }
 type IssueNode = {
@@ -44,14 +45,15 @@ export async function listIssueWorkItemPage(args: {
   localGitOptions?: LocalGitExecOptions
   noCache?: boolean
 }): Promise<MainWorkItem[]> {
-  const preferGraphql = usesGraphqlWorkItemSearch(args.ownerRepo, args.options)
+  const ownerRepo = await canonicalGitHubSearchRepo(args.ownerRepo, args.options)
+  const preferGraphql = usesGraphqlWorkItemSearch(ownerRepo, args.options)
   const options = preferGraphql
     ? { ...args.options, env: { ...(args.options.env ?? process.env) } }
     : args.options
   if (preferGraphql) {
     try {
       const nodes = await searchWorkItemPage<IssueNode>({
-        search: buildSearchQueryString(args.ownerRepo, { ...args.query, scope: 'issue' }),
+        search: buildSearchQueryString(ownerRepo, { ...args.query, scope: 'issue' }),
         nodeSelection: ISSUE_NODE_SELECTION,
         limit: args.limit,
         page: args.page,
@@ -79,7 +81,7 @@ export async function listIssueWorkItemPage(args: {
         if (node.labels.pageInfo.hasNextPage || node.assignees.pageInfo.hasNextPage) {
           const complete = await fetchIssueWorkItem(
             args.repoPath,
-            args.ownerRepo,
+            ownerRepo,
             node.number,
             args.connectionId,
             args.localGitOptions,
@@ -112,7 +114,13 @@ export async function listIssueWorkItemPage(args: {
       // REST retains exact search semantics when GraphQL is unavailable for this credential.
     }
   }
-  const request = buildWorkItemListRequest({ kind: 'issue', ...args })
+  const request = buildWorkItemListRequest({
+    kind: 'issue',
+    ownerRepo,
+    query: args.query,
+    limit: args.limit,
+    page: args.page
+  })
   if (args.noCache) {
     request.args.splice(1, 2)
   }
@@ -122,5 +130,5 @@ export async function listIssueWorkItemPage(args: {
     .array(z.record(z.string(), z.unknown()))
     .parse(JSON.parse(stdout))
     .filter((item) => !('pull_request' in item))
-    .map((item) => mapIssueWorkItem(item, args.ownerRepo))
+    .map((item) => mapIssueWorkItem(item, ownerRepo))
 }

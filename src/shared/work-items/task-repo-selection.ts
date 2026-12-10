@@ -4,6 +4,7 @@ import {
   hasProjectRemoteIdentity,
   isProjectRemoteIdentityPending
 } from '../project/host-setup/project-host-setup-projection'
+import { isGitHubBackedRepo } from '../project/host-setup/project-host-setup-projection'
 import { isGitRepoKind } from '../repository/repo-kind'
 import type { Repo } from '../repository/repo-types'
 
@@ -26,6 +27,11 @@ export type TaskProjectPickerGroup<T extends TaskRepo = Repo> = {
   projectKey: string
   repo: T
   sources: T[]
+}
+
+/** GitHub Tasks only lists remotes proven GitHub; Forgejo/CNB/GitLab stay on their own sources. */
+export function selectGitHubTaskRepos<T extends TaskRepo>(repos: readonly T[]): T[] {
+  return repos.filter((repo) => isGitHubBackedRepo(repo))
 }
 
 // Keep unknown/offline identities eligible until probing proves no usable remote, so repos cannot vanish without explanation.

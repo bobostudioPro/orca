@@ -14,6 +14,7 @@ import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
 import type { GiteaWorkItem } from '../../../../shared/gitea/gitea-types'
 import type { JiraIssue } from '../../../../shared/jira/jira-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
+import { selectGitHubTaskRepos } from '../../../../shared/work-items/task-repo-selection'
 import type { TaskPageRepoCacheRowInput } from './task-page-cache-selectors'
 import {
   getLinkedWorkItemWorkspaceName,
@@ -97,7 +98,7 @@ export function getTaskPageGitHubRepoArgs(
   repos: readonly Repo[],
   unreachableHostIds: ReadonlySet<TaskSourceContext['hostId']>
 ) {
-  return repos.map((repo) => {
+  return selectGitHubTaskRepos(repos).map((repo) => {
     const sourceContext = getTaskPageRepoSourceContext(repo, 'github')
     return {
       repoId: repo.id,

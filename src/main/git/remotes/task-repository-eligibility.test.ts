@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { listWorkItems } from '../../github/client/list/list-work-items'
 import { _resetGitHubHostAuthCache } from '../../github/repositories/github-enterprise-repository'
+import { setGiteaApiBaseUrlResolver } from '../../gitea/auth-config'
+import { isTaskRepositoryIneligible } from './task-repository-eligibility'
 import { listIssues } from '../../gitlab/issues/gitlab-issue-queries'
 import { _resetKnownHostsCache } from '../../gitlab/projects/gitlab-known-host-probe'
 import { gitExecFileAsync } from '../command-runner/git-exec-file'
@@ -42,6 +44,8 @@ vi.mock('../command-runner/hosted-cli/glab-exec-file', () => ({
 
 afterEach(() => {
   ghAuth.failure = undefined
+  setGiteaApiBaseUrlResolver(null)
+  vi.unstubAllEnvs()
   _resetGitHubHostAuthCache()
   _resetKnownHostsCache()
 })
@@ -81,6 +85,17 @@ it.each([
     })
   }
 )
+
+it('treats the configured Gitea / Forgejo host as ineligible for GitHub', async () => {
+  ghAuth.failure = 'You are not logged into any GitHub hosts. To log in, run: gh auth login'
+  vi.stubEnv('ORCA_GITEA_API_BASE_URL', '')
+  setGiteaApiBaseUrlResolver(() => 'https://gitea.example.test')
+  const repoPath = await repoWithRemotes({
+    origin: 'https://gitea.example.test/acme/widgets.git'
+  })
+
+  await expect(isTaskRepositoryIneligible(repoPath, 'github')).resolves.toBe(true)
+})
 
 it.each([
   {

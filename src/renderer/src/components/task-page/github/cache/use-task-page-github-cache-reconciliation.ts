@@ -14,6 +14,7 @@ import {
 } from '@/components/task-page/task-page-cache-selectors'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
+import { selectGitHubTaskRepos } from '../../../../../../shared/work-items/task-repo-selection'
 export function useTaskPageGitHubCacheReconciliation(model: TaskPageGitHubDetailModel) {
   const {
     selectedRepos,
@@ -55,21 +56,32 @@ export function useTaskPageGitHubCacheReconciliation(model: TaskPageGitHubDetail
     [patchTaskPageWorkItemRows]
   )
 
+  const githubSelectedRepos = useMemo(() => selectGitHubTaskRepos(selectedRepos), [selectedRepos])
+  const githubSelectedRepoIds = useMemo(
+    () => new Set(githubSelectedRepos.map((repo) => repo.id)),
+    [githubSelectedRepos]
+  )
   // Read source/retry state from rendered cache entry refs so shallow equality excludes unrelated writes without extra IPC.
   const perRepoSourceState = useMemo<TaskPageRepoSourceState[]>(
-    () => buildTaskPageRepoSourceState(selectedRepos, selectedWorkItemsCacheEntries),
-    [selectedRepos, selectedWorkItemsCacheEntries]
+    () =>
+      buildTaskPageRepoSourceState(selectedRepos, selectedWorkItemsCacheEntries).filter((state) =>
+        githubSelectedRepoIds.has(state.repoId)
+      ),
+    [githubSelectedRepoIds, selectedRepos, selectedWorkItemsCacheEntries]
   )
   // Source displays (summary, repo link, Filters source row) only; notices, Retry and filters stay on current state.
   const githubSourceDisplayState = useMemo<TaskPageRepoSourceState[]>(
-    () => buildTaskPageRepoSourceState(selectedRepos, sourceDisplayWorkItemsCacheEntries),
-    [selectedRepos, sourceDisplayWorkItemsCacheEntries]
+    () =>
+      buildTaskPageRepoSourceState(selectedRepos, sourceDisplayWorkItemsCacheEntries).filter(
+        (state) => githubSelectedRepoIds.has(state.repoId)
+      ),
+    [githubSelectedRepoIds, selectedRepos, sourceDisplayWorkItemsCacheEntries]
   )
 
   // Unresolved sources otherwise look like genuine zero results; name them and offer Retry.
   const unresolvedSourceRepos = useMemo(
-    () => selectTaskPageUnresolvedSourceRepos(selectedRepos, perRepoSourceState),
-    [selectedRepos, perRepoSourceState]
+    () => selectTaskPageUnresolvedSourceRepos(githubSelectedRepos, perRepoSourceState),
+    [githubSelectedRepos, perRepoSourceState]
   )
   useEffect(() => {
     if (taskSource !== 'github' || githubMode !== 'items') {

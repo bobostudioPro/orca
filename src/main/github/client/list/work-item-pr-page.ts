@@ -8,6 +8,7 @@ import { mapPullRequestWorkItem } from '../map/work-item'
 import type { MainWorkItem } from '../map/work-item-field-coercion'
 import { buildWorkItemListRequest } from './work-item-list-request'
 import { searchWorkItemPage, usesGraphqlWorkItemSearch } from './work-item-search-page'
+import { canonicalGitHubSearchRepo } from './canonical-github-search-repo'
 
 const PR_NODE_SELECTION = `__typename ... on PullRequest {
   number title state url createdAt updatedAt isDraft headRefName baseRefName headRefOid
@@ -79,7 +80,14 @@ export async function listPullRequestWorkItemPage(args: {
   options: GitHubRepoExecOptions
   noCache?: boolean
 }): Promise<MainWorkItem[]> {
-  const request = buildWorkItemListRequest({ kind: 'pr', ...args })
+  const ownerRepo = await canonicalGitHubSearchRepo(args.ownerRepo, args.options)
+  const request = buildWorkItemListRequest({
+    kind: 'pr',
+    ownerRepo,
+    query: args.query,
+    limit: args.limit,
+    page: args.page
+  })
   const preferGraphql = args.limit <= 100 && usesGraphqlWorkItemSearch(args.ownerRepo, args.options)
   const options = preferGraphql
     ? { ...args.options, env: { ...(args.options.env ?? process.env) } }
@@ -96,23 +104,26 @@ export async function listPullRequestWorkItemPage(args: {
         noCache: args.noCache,
         cacheResults: false
       })
-      return z
-        .array(prNodeSchema)
-        .parse(nodes)
-        .map((node) =>
-          mapPullRequestWorkItem(
-            {
-              ...node,
-              author:
-                node.author?.__typename === 'Bot'
-                  ? { ...node.author, login: `app/${node.author.login}` }
-                  : node.author,
-              labels: node.labels.nodes,
-              reviewRequests: node.reviewRequests.nodes
-            },
-            args.ownerRepo
+      // Why: GraphQL search misses renamed remotes (PandaQueen vs panda-queen); gh pr list follows the redirect.
+      if (nodes.length > 0) {
+        return z
+          .array(prNodeSchema)
+          .parse(nodes)
+          .map((node) =>
+            mapPullRequestWorkItem(
+              {
+                ...node,
+                author:
+                  node.author?.__typename === 'Bot'
+                    ? { ...node.author, login: `app/${node.author.login}` }
+                    : node.author,
+                labels: node.labels.nodes,
+                reviewRequests: node.reviewRequests.nodes
+              },
+              ownerRepo
+            )
           )
-        )
+      }
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') {
         throw error
@@ -124,5 +135,5 @@ export async function listPullRequestWorkItemPage(args: {
     .array(z.record(z.string(), z.unknown()))
     .parse(JSON.parse(stdout))
     .slice(request.offset, request.offset + args.limit)
-    .map((item) => mapPullRequestWorkItem(item, args.ownerRepo))
+    .map((item) => mapPullRequestWorkItem(item, ownerRepo))
 }

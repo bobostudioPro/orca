@@ -8,6 +8,7 @@ import {
 import type { GitHubWorkItem } from '../../../../../../shared/github/work-items/work-item-types'
 import { getTaskPageRepoSourceContext } from '../../../../lib/work-items/task-repo-source-context'
 import { getTaskPageGitHubRepoArgs } from '@/components/task-page/task-page-source-context'
+import { selectGitHubTaskRepos } from '../../../../../../shared/work-items/task-repo-selection'
 import { sortWorkItemsByRecency } from '../../../../../../shared/work-items/work-item-order'
 import { taskPageToGitHubApiPage } from '../../../../../../shared/work-items/work-item-pagination'
 import {
@@ -120,7 +121,8 @@ export function runTaskPageGitHubLandingRefresh(model: TaskPageGitHubLandingRefr
   const preMerged: GitHubWorkItem[] = []
   let anyUncached = false
   let anyRepoCached = false
-  for (const r of selectedRepos) {
+  const githubRepos = selectGitHubTaskRepos(selectedRepos)
+  for (const r of githubRepos) {
     const cached = getCachedWorkItems(
       r.id,
       githubPerRepoPageLimit,

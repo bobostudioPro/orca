@@ -6,6 +6,7 @@ import { stripRepoQualifiers } from '../../../../../../shared/work-items/task-qu
 import type { GitHubSourceCollections } from '@/store/github/sources/source-collections'
 import { githubCollectionScope } from '@/store/github/sources/source-preference-ownership'
 import { getTaskPageRepoSourceContext } from '../../../../lib/work-items/task-repo-source-context'
+import { selectGitHubTaskRepos } from '../../../../../../shared/work-items/task-repo-selection'
 import { buildTaskPageGitHubResumeContextKey } from '../cache/task-page-github-resume-cache'
 
 type CollectionInput = Pick<
@@ -41,7 +42,7 @@ export function useTaskPageGitHubCollectionState(input: CollectionInput) {
     const empty: (GitHubWorkItem[] | null)[] = [[]]
     const trimmed = initialTaskQuery.trim()
     const merged: GitHubWorkItem[] = []
-    for (const r of selectedRepos) {
+    for (const r of selectGitHubTaskRepos(selectedRepos)) {
       const cached = getCachedWorkItems(
         r.id,
         githubPerRepoPageLimit,
@@ -75,7 +76,7 @@ export function useTaskPageGitHubCollectionState(input: CollectionInput) {
     [githubResumeContextKey]
   )
   const countKey = collections.countKey(
-    selectedRepos.map((repo) =>
+    selectGitHubTaskRepos(selectedRepos).map((repo) =>
       githubCollectionScope(repo, getTaskPageRepoSourceContext(repo, 'github'))
     ),
     stripRepoQualifiers(appliedTaskSearch.trim()),
