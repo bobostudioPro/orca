@@ -59,7 +59,7 @@ export function TaskPageGiteaItemList({
     giteaEmptyState,
     displayedGiteaItems,
     giteaSearchQuery,
-    handleUseGiteaItem,
+    handleOpenOrUseGiteaItem,
     selectedRepos,
     setGiteaItems,
     setGiteaRefreshNonce,
@@ -254,7 +254,7 @@ export function TaskPageGiteaItemList({
                       size="icon-xs"
                       onClick={(event) => {
                         event.stopPropagation()
-                        handleUseGiteaItem(item)
+                        handleOpenOrUseGiteaItem(item)
                       }}
                       aria-label={
                         item.type === 'pr'

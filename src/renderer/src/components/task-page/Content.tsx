@@ -31,7 +31,7 @@ export function TaskPageContent({
     handleDialogReviewRequestsChange,
     closeTaskDetailPage,
     handleUseWorkItem,
-    handleUseGiteaItem,
+    handleOpenOrUseGiteaItem,
     pageData,
     repos
   } = model
@@ -51,7 +51,7 @@ export function TaskPageContent({
       initialTab={pageData.openGiteaInitialTab}
       onUse={(item) => {
         closeTaskDetailPage()
-        handleUseGiteaItem(item)
+        handleOpenOrUseGiteaItem(item)
       }}
       onClose={closeTaskDetailPage}
     />

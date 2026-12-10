@@ -169,14 +169,17 @@ export function useTaskPageGiteaLoading<Model extends GiteaLoadingInput>(model: 
     return () => {
       stale = true
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedReposKey covers every selectedRepos field read above.
   }, [
     taskSource,
     giteaView,
     giteaFilter,
     giteaRefreshNonce,
+    selectedRepos,
     selectedReposKey,
+    unreachableTaskSourceHostIds,
     unreachableTaskSourceHostKey,
+    currentListQueryKey,
+    recheckUnreachableTaskSourceHosts,
     setGiteaError,
     setGiteaItems,
     setGiteaLoading,
@@ -184,10 +187,13 @@ export function useTaskPageGiteaLoading<Model extends GiteaLoadingInput>(model: 
   ])
 
   if (giteaListQueryKey !== currentListQueryKey) {
-    model.giteaItems = []
-    model.displayedGiteaItems = []
-    model.giteaError = null
-    model.giteaLoading = true
+    return {
+      ...model,
+      giteaItems: EMPTY_GITEA_ITEMS,
+      displayedGiteaItems: EMPTY_GITEA_ITEMS,
+      giteaError: null,
+      giteaLoading: true
+    }
   }
   return model
 }

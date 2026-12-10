@@ -34,6 +34,7 @@ export type GiteaWorkItem = {
   mergeable?: PRMergeableState
   checksSummary?: ProviderCheckSummary
   headSha?: string
+  headRef?: string
   repoId?: string
   repoHostId?: ExecutionHostId
 }

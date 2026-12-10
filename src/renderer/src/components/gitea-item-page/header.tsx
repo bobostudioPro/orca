@@ -1,15 +1,17 @@
 import {
+  ArrowLeft,
   ArrowRight,
   ChevronDown,
   ChevronLeft,
   Copy,
   ExternalLink,
   GitMerge,
+  MessageSquareText,
   MoreHorizontal,
-  RefreshCw,
   RotateCcw,
   XCircle
 } from 'lucide-react'
+import { ButtonGroup } from '@/components/ui/button-group'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -27,10 +29,10 @@ import type { GiteaWorkItem, GiteaWorkItemDetails } from '../../../../shared/git
 
 const MERGE_METHODS = ['merge', 'squash', 'rebase'] as const
 
-function repoLabelFromUrl(url: string): string | null {
+function repoLabelFromUrl(url: string): { owner: string; repo: string } | null {
   try {
     const parts = new URL(url).pathname.split('/').filter(Boolean)
-    return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : null
+    return parts.length >= 2 ? { owner: parts[0], repo: parts[1] } : null
   } catch {
     return null
   }
@@ -79,6 +81,10 @@ export function GiteaItemHeader({
   const intlLocale = useIntlLocale()
   const repoLabel = repoLabelFromUrl(workItem.url)
   const title = details?.title ?? workItem.title
+  const author = details?.author ?? workItem.author
+  const authorAvatarUrl = details?.authorAvatarUrl ?? workItem.authorAvatarUrl
+  const canReview = workItem.type === 'pr' && /^https?:\/\//i.test(workItem.url)
+  const reviewUrl = `${workItem.url.replace(/\/$/, '')}/files`
   return (
     <div className="flex-none border-b border-border/60">
       <div className="flex h-11 min-w-0 items-center gap-2 px-6 text-[13px] text-muted-foreground">
@@ -99,20 +105,28 @@ export function GiteaItemHeader({
             {backLabel}
           </TooltipContent>
         </Tooltip>
-        {repoLabel ? <span className="min-w-0 truncate @max-lg:hidden">{repoLabel}</span> : null}
+        {repoLabel ? (
+          <span className="min-w-0 truncate @max-lg:hidden">
+            {repoLabel.owner}
+            <span className="mx-1 text-muted-foreground/40">/</span>
+            <span className="text-foreground">{repoLabel.repo}</span>
+          </span>
+        ) : null}
         <span className="shrink-0 font-mono">#{workItem.number}</span>
         <span className="min-w-0 flex-1" />
-        <Button
-          type="button"
-          variant="outline"
-          size="toolbar"
-          onClick={(event) => openAppHttpLink(workItem.url, { event })}
-        >
-          <ExternalLink className="size-3.5" />
-          <span className="@max-lg:hidden">
-            {t('auto.components.giteaItemPage.openWeb', 'Open on Gitea / Forgejo')}
-          </span>
-        </Button>
+        {canReview ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="toolbar"
+            onClick={(event) => openAppHttpLink(reviewUrl, { event, destination: 'system' })}
+          >
+            <MessageSquareText className="size-3.5" />
+            <span className="@max-lg:hidden">
+              {t('auto.components.giteaItemPage.review', 'Review')}
+            </span>
+          </Button>
+        ) : null}
         <Button
           type="button"
           variant="outline"
@@ -184,10 +198,21 @@ export function GiteaItemHeader({
           {stateLabel}
         </span>
         <span className="flex min-w-0 shrink-[3] items-center gap-1.5 @max-lg:hidden">
+          {author ? (
+            authorAvatarUrl ? (
+              <img
+                src={authorAvatarUrl}
+                alt=""
+                className="size-4 shrink-0 rounded-full border border-border/50 object-cover"
+              />
+            ) : (
+              <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-muted text-[9px] font-medium">
+                {author.slice(0, 1).toUpperCase()}
+              </span>
+            )
+          ) : null}
           <span className="truncate font-medium text-foreground">
-            {details?.author ??
-              workItem.author ??
-              t('auto.components.PullRequestPage.77d9388fb0', 'unknown')}
+            {author ?? t('auto.components.PullRequestPage.77d9388fb0', 'unknown')}
           </span>
         </span>
         {workItem.type === 'pr' && details?.baseRef ? (
@@ -198,7 +223,7 @@ export function GiteaItemHeader({
             >
               {details.baseRef}
             </span>
-            <ChevronLeft className="size-3.5 shrink-0 text-muted-foreground/70" />
+            <ArrowLeft className="size-3.5 shrink-0 text-muted-foreground/70" />
             {details.headRef ? (
               <span
                 className="min-w-0 truncate rounded-md border border-border bg-muted/40 px-1.5 py-0.5 font-mono text-[12px] text-foreground"
@@ -221,43 +246,64 @@ export function GiteaItemHeader({
 export function GiteaStatusStrip({
   mergeLabel,
   canMerge,
-  loading,
   mergeBusy,
   showMerge,
   onMerge
 }: {
   mergeLabel: string
   canMerge: boolean
-  loading: boolean
   mergeBusy: boolean
   showMerge: boolean
   onMerge: (method: (typeof MERGE_METHODS)[number]) => void
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div
-      className={cn(
-        'flex h-9 flex-none items-center gap-2 border-b border-border/60 px-6 text-[12px]',
-        canMerge ? 'bg-status-success/10 text-status-success' : 'bg-muted/30 text-muted-foreground'
-      )}
-    >
-      <span className="min-w-0 truncate">{mergeLabel}</span>
-      {loading ? <RefreshCw className="size-3 animate-spin opacity-60" /> : null}
+    <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border/60 bg-muted/30 px-6 text-[13px]">
+      <span
+        className={cn(
+          'size-2 shrink-0 rounded-full',
+          canMerge ? 'bg-status-success' : 'bg-muted-foreground'
+        )}
+        aria-hidden
+      />
+      <span className="min-w-0 truncate text-foreground">{mergeLabel}</span>
       <span className="min-w-0 flex-1" />
       {showMerge ? (
         <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <Button size="xs" disabled={!canMerge || mergeBusy}>
+          <ButtonGroup className="min-w-0">
+            <Button
+              type="button"
+              variant="merge"
+              size="toolbar"
+              className="min-w-0 shrink"
+              disabled={!canMerge || mergeBusy}
+              onClick={() => onMerge('merge')}
+            >
               {mergeBusy ? (
-                <RefreshCw className="size-3 animate-spin" />
+                <span className="size-3.5 animate-spin rounded-full border-2 border-current/40 border-t-transparent" />
               ) : (
-                <GitMerge className="size-3" />
+                <GitMerge className="size-3.5" />
               )}
-              {t('auto.components.giteaItemPage.createMerge', 'Create merge commit')}
-              <ChevronDown className="size-2.5 opacity-60" />
+              <span className="truncate @max-lg:hidden">
+                {t('auto.components.giteaItemPage.createMerge', 'Create merge commit')}
+              </span>
+              <span className="hidden @max-lg:inline">
+                {t('auto.components.TaskPage.giteaMerge', 'Merge')}
+              </span>
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="merge"
+                size="icon-toolbar"
+                disabled={!canMerge || mergeBusy}
+                aria-label={t('auto.components.giteaItemPage.mergeOptions', 'Merge options')}
+              >
+                <ChevronDown className="size-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+          </ButtonGroup>
+          <DropdownMenuContent align="end" side="bottom" className="w-52">
             {MERGE_METHODS.map((method) => (
               <DropdownMenuItem key={method} disabled={mergeBusy} onSelect={() => onMerge(method)}>
                 <GitMerge className="size-4" />

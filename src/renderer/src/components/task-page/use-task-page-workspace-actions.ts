@@ -7,6 +7,7 @@ import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspa
 import { useAppStore } from '@/store'
 import { getWorkItemRepo } from '@/lib/work-items/work-item-repo-row'
 import { findGithubWorkItemWorkspaceAttachment } from '@/lib/work-items/github/github-work-item-workspace-attachment'
+import { findGiteaWorkItemWorkspaceAttachment } from '@/lib/work-items/gitea/gitea-work-item-workspace-attachment'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
@@ -144,6 +145,7 @@ export function useTaskPageWorkspaceActions<Model extends TaskPageWorkspaceActio
         ),
         prefilledName: getGiteaWorkItemWorkspaceSeed(item),
         initialRepoId: item.repoId,
+        ...(item.headRef ? { initialBaseBranch: item.headRef } : {}),
         telemetrySource: 'sidebar'
       })
     },
@@ -155,6 +157,39 @@ export function useTaskPageWorkspaceActions<Model extends TaskPageWorkspaceActio
     },
     [openComposerForGiteaItem]
   )
+  const handleOpenOrUseGiteaItem = useCallback(
+    (item: GiteaWorkItem): void => {
+      const currentAttached = findGiteaWorkItemWorkspaceAttachment(
+        useAppStore.getState().allWorktrees(),
+        item.repoId,
+        item.type,
+        item.number,
+        item.url,
+        item.headRef
+      )
+      if (!currentAttached) {
+        handleUseGiteaItem(item)
+        return
+      }
+      const result = activateAndRevealWorktree(currentAttached.id, {
+        navigationIntent: 'user-open'
+      })
+      if (result === false) {
+        toast.error(
+          item.type === 'pr'
+            ? translate(
+                'auto.components.TaskPage.534a9c6017',
+                'Unable to open the workspace attached to this pull request.'
+              )
+            : translate(
+                'auto.components.TaskPage.585dba2989',
+                'Unable to open the workspace attached to this issue.'
+              )
+        )
+      }
+    },
+    [handleUseGiteaItem]
+  )
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every added field is assigned below before the model is returned.
   const nextModel = model as typeof model & {
     openComposerForItem: typeof openComposerForItem
@@ -164,13 +199,18 @@ export function useTaskPageWorkspaceActions<Model extends TaskPageWorkspaceActio
     handleUseGitLabItem: typeof handleUseGitLabItem
     openComposerForGiteaItem: typeof openComposerForGiteaItem
     handleUseGiteaItem: typeof handleUseGiteaItem
+    handleOpenOrUseGiteaItem: typeof handleOpenOrUseGiteaItem
   }
   nextModel.openComposerForItem = openComposerForItem
   nextModel.handleUseWorkItem = handleUseWorkItem
   nextModel.handleOpenOrUseGitHubWorkItem = handleOpenOrUseGitHubWorkItem
   nextModel.openComposerForGitLabItem = openComposerForGitLabItem
   nextModel.handleUseGitLabItem = handleUseGitLabItem
-  Object.assign(nextModel, { openComposerForGiteaItem, handleUseGiteaItem })
+  Object.assign(nextModel, {
+    openComposerForGiteaItem,
+    handleUseGiteaItem,
+    handleOpenOrUseGiteaItem
+  })
   return nextModel
 }
 export type TaskPageWorkspaceActionsModel = ReturnType<

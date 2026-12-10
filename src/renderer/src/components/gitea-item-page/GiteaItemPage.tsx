@@ -29,6 +29,7 @@ import {
   updateGiteaHostedReview
 } from '../right-sidebar/hosted-review/provider-actions/hosted-review-gitea-actions'
 import { presentGiteaPRMergeState } from '../right-sidebar/hosted-review/provider-actions/gitea-pr-merge-state'
+import { runWithFinally } from '@/lib/run-with-finally'
 import { GiteaChecksTab } from './checks'
 import { GiteaConversationTab } from './conversation'
 import { GiteaFilesTab } from './files'
@@ -67,26 +68,31 @@ export function GiteaItemPage({
       return
     }
     setLoading(true)
-    try {
-      const next = await giteaApiFor({
-        repoPath: repo.path,
-        repoId: repo.id,
-        repoOwnerExecutionHostId: getRepoExecutionHostId(repo)
-      }).workItemDetails({
-        repoPath: repo.path,
-        repoId: repo.id,
-        repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
-        prNumber: workItem.number,
-        headSha: workItem.headSha,
-        type: workItem.type
-      })
-      setDetails(next)
-      setError(null)
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : String(loadError))
-    } finally {
-      setLoading(false)
-    }
+    await runWithFinally(
+      async () => {
+        try {
+          const next = await giteaApiFor({
+            repoPath: repo.path,
+            repoId: repo.id,
+            repoOwnerExecutionHostId: getRepoExecutionHostId(repo)
+          }).workItemDetails({
+            repoPath: repo.path,
+            repoId: repo.id,
+            repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
+            prNumber: workItem.number,
+            headSha: workItem.headSha,
+            type: workItem.type
+          })
+          setDetails(next)
+          setError(null)
+        } catch (loadError) {
+          setError(loadError instanceof Error ? loadError.message : String(loadError))
+        }
+      },
+      () => {
+        setLoading(false)
+      }
+    )
   }, [repo, t, workItem.headSha, workItem.number, workItem.type])
 
   useEffect(() => {
@@ -99,25 +105,30 @@ export function GiteaItemPage({
       return
     }
     setFilesLoading(true)
-    try {
-      const next = await giteaApiFor({
-        repoPath: repo.path,
-        repoId: repo.id,
-        repoOwnerExecutionHostId: getRepoExecutionHostId(repo)
-      }).prFiles({
-        repoPath: repo.path,
-        repoId: repo.id,
-        repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
-        prNumber: workItem.number
-      })
-      setFiles(next)
-      setFilesError(null)
-      setFilesLoaded(true)
-    } catch (loadError) {
-      setFilesError(loadError instanceof Error ? loadError.message : String(loadError))
-    } finally {
-      setFilesLoading(false)
-    }
+    await runWithFinally(
+      async () => {
+        try {
+          const next = await giteaApiFor({
+            repoPath: repo.path,
+            repoId: repo.id,
+            repoOwnerExecutionHostId: getRepoExecutionHostId(repo)
+          }).prFiles({
+            repoPath: repo.path,
+            repoId: repo.id,
+            repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
+            prNumber: workItem.number
+          })
+          setFiles(next)
+          setFilesError(null)
+          setFilesLoaded(true)
+        } catch (loadError) {
+          setFilesError(loadError instanceof Error ? loadError.message : String(loadError))
+        }
+      },
+      () => {
+        setFilesLoading(false)
+      }
+    )
   }, [repo, t, workItem.number])
 
   useEffect(() => {
@@ -294,19 +305,15 @@ export function GiteaItemPage({
         canReopen={canReopen}
         stateBusy={stateBusy}
         onClose={onClose}
-        onUse={() => onUse(workItem)}
+        onUse={() =>
+          onUse({
+            ...workItem,
+            ...(details?.headRef ? { headRef: details.headRef } : {})
+          })
+        }
         onCopyLink={() => void copyLink()}
         onChangeState={(next) => void changeState(next)}
       />
-      <GiteaStatusStrip
-        mergeLabel={mergePresentation.label}
-        canMerge={canMerge}
-        loading={loading}
-        mergeBusy={mergeBusy}
-        showMerge={isPr && (state === 'open' || state === 'draft')}
-        onMerge={(method) => void merge(method)}
-      />
-
       {error ? (
         <div className="flex items-center gap-3 px-6 py-4 text-[12px] text-destructive">
           <span className="min-w-0 flex-1 break-words">{error}</span>
@@ -336,8 +343,8 @@ export function GiteaItemPage({
                     <ListChecks className="size-3.5" />
                     {t('auto.components.giteaItemPage.checks', 'Checks')}
                     {details && details.checksSummary.total > 0 ? (
-                      <span className="ml-1 rounded-full border border-border/50 bg-muted/40 px-1.5 text-2xs tabular-nums text-muted-foreground">
-                        {details.checksSummary.passed}/{details.checksSummary.total}
+                      <span className="ml-1 rounded-full bg-muted px-1.5 text-2xs text-muted-foreground">
+                        {details.checksSummary.total}
                       </span>
                     ) : null}
                   </TabsTrigger>
@@ -346,8 +353,8 @@ export function GiteaItemPage({
                   <TabsTrigger value="files">
                     <FileText className="size-3.5" />
                     {t('auto.components.giteaItemPage.filesTitle', 'Files')}
-                    {filesLoaded ? (
-                      <span className="ml-1 rounded-full border border-border/50 bg-muted/40 px-1.5 text-2xs tabular-nums text-muted-foreground">
+                    {filesLoaded && files.length > 0 ? (
+                      <span className="ml-1 rounded-full bg-muted px-1.5 text-2xs text-muted-foreground">
                         {files.length}
                       </span>
                     ) : null}
@@ -356,6 +363,15 @@ export function GiteaItemPage({
               </TabsList>
             </div>
           </Tabs>
+          {isPr ? (
+            <GiteaStatusStrip
+              mergeLabel={mergePresentation.label}
+              canMerge={canMerge}
+              mergeBusy={mergeBusy}
+              showMerge={state === 'open' || state === 'draft'}
+              onMerge={(method) => void merge(method)}
+            />
+          ) : null}
           <div
             className={cn(
               'min-h-0 flex-1',

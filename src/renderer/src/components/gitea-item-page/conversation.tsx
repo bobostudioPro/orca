@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { MessageSquare, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { formatRelativeTime } from '@/components/github/work-item-state-presentation'
 import { cn } from '@/lib/class-names'
+import { isScreenSubmitShortcut } from '@/lib/keyboard/screen-submit-shortcut'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { ProviderCheckSummary } from '../../../../shared/github/pull-requests/pull-request-types'
 import type { GiteaWorkItemDetails } from '../../../../shared/gitea/gitea-types'
@@ -160,34 +162,48 @@ export function GiteaConversationTab({
           </div>
         )}
 
-        <div className="rounded-lg border border-border/50 bg-card p-3 shadow-xs">
+        <div className="relative mt-1">
           <Textarea
             value={commentBody}
             onChange={(event) => setCommentBody(event.target.value)}
+            onKeyDown={(event) => {
+              if (isScreenSubmitShortcut(event) && commentBody.trim()) {
+                event.preventDefault()
+                void submit()
+              }
+            }}
             placeholder={t('auto.components.giteaItemPage.commentPlaceholder', 'Add a comment…')}
             aria-label={t('auto.components.giteaItemPage.commentPlaceholder', 'Add a comment…')}
-            rows={3}
+            rows={4}
             disabled={submitting}
+            className="h-20 max-h-[240px] min-h-20 resize-none pb-12 pr-12 text-[13px] leading-5"
           />
-          <div className="mt-2 flex justify-end">
-            <Button
-              size="sm"
-              disabled={submitting || commentBody.trim().length === 0}
-              onClick={() => void submit()}
-            >
-              {submitting ? (
-                <span className="size-3.5 animate-spin rounded-full border-2 border-current/40 border-t-transparent" />
-              ) : (
-                <Send className="size-3.5" />
-              )}
-              {t('auto.components.giteaItemPage.comment', 'Comment')}
-            </Button>
-          </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                size="icon-sm"
+                className="absolute bottom-3 right-3 shadow-sm"
+                disabled={submitting || commentBody.trim().length === 0}
+                onClick={() => void submit()}
+                aria-label={t('auto.components.giteaItemPage.sendComment', 'Send comment')}
+              >
+                {submitting ? (
+                  <span className="size-4 animate-spin rounded-full border-2 border-current/40 border-t-transparent" />
+                ) : (
+                  <Send className="size-4" />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {t('auto.components.giteaItemPage.sendComment', 'Send comment')}
+            </TooltipContent>
+          </Tooltip>
         </div>
       </div>
 
       {isPr ? (
-        <aside className="flex min-w-0 flex-col gap-3">
+        <div className="flex h-fit flex-col gap-5 xl:sticky xl:top-4">
           <SidebarCard title={t('auto.components.giteaItemPage.assignees', 'Assignees')}>
             {details?.assignees?.length
               ? details.assignees.join(', ')
@@ -198,15 +214,17 @@ export function GiteaConversationTab({
               ? details.reviewers.join(', ')
               : t('auto.components.giteaItemPage.noReviewers', 'No reviewers requested')}
           </SidebarCard>
-          <SidebarCard title={t('auto.components.giteaItemPage.checks', 'Checks')}>
-            <div className="flex flex-col gap-2">
-              <span>{checksLabel}</span>
-              <Button variant="outline" size="xs" onClick={onOpenChecks}>
-                {t('auto.components.giteaItemPage.viewChecks', 'View checks')}
-              </Button>
+          <button
+            type="button"
+            onClick={onOpenChecks}
+            className="overflow-hidden rounded-lg border border-border/50 bg-card text-left shadow-xs"
+          >
+            <div className="border-b border-border/50 px-3 py-2 text-[12px] font-medium text-foreground">
+              {t('auto.components.giteaItemPage.checks', 'Checks')}
             </div>
-          </SidebarCard>
-        </aside>
+            <div className="px-3 py-3 text-[12px] text-muted-foreground">{checksLabel}</div>
+          </button>
+        </div>
       ) : null}
     </div>
   )

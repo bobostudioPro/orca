@@ -14,7 +14,7 @@ describe('Gitea task list mappers', () => {
         user: { login: 'alice', avatar_url: 'https://git.example.com/a.png' },
         labels: [{ name: 'bug', color: 'ed9121' }],
         requested_reviewers: [{ login: 'carol' }, { full_name: 'Dan' }, { login: '' }],
-        head: { sha: 'abc123' }
+        head: { sha: 'abc123', ref: 'bobostudio/auk' }
       })
     ).toMatchObject({
       type: 'pr',
@@ -25,6 +25,7 @@ describe('Gitea task list mappers', () => {
       mergeable: 'MERGEABLE',
       reviewers: ['carol', 'Dan'],
       headSha: 'abc123',
+      headRef: 'bobostudio/auk',
       labels: [{ name: 'bug', color: '#ed9121' }]
     })
   })

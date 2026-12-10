@@ -39,6 +39,7 @@ export function mapGiteaPullRequestRow(raw: RawGiteaPullRequest): GiteaWorkItem 
     return null
   }
   const headSha = raw.head?.sha?.trim()
+  const headRef = raw.head?.ref?.trim()
   const reviewers = (raw.requested_reviewers ?? [])
     .map((reviewer) => reviewer.login ?? reviewer.full_name ?? '')
     .filter(Boolean)
@@ -54,7 +55,8 @@ export function mapGiteaPullRequestRow(raw: RawGiteaPullRequest): GiteaWorkItem 
     labels: mapLabels(raw.labels),
     mergeable: mapGiteaMergeable(raw),
     ...(reviewers.length > 0 ? { reviewers } : {}),
-    ...(headSha ? { headSha } : {})
+    ...(headSha ? { headSha } : {}),
+    ...(headRef ? { headRef } : {})
   }
 }
 

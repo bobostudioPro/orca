@@ -6,6 +6,7 @@ const GITEA_IPC_CHANNELS = [
   'gitea:listPRs',
   'gitea:listIssues',
   'gitea:prChecks',
+  'gitea:prFiles',
   'gitea:mergePR',
   'gitea:updatePR',
   'gitea:addPRComment',

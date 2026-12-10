@@ -89,7 +89,10 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
     if (persistDraft && newWorkspaceDraft?.linkedPR !== undefined) {
       return newWorkspaceDraft.linkedPR
     }
-    return initialLinkedWorkItem?.type === 'pr' ? initialLinkedWorkItem.number : null
+    return initialLinkedWorkItem?.type === 'pr' &&
+      getWorkspaceSourceProvider(initialLinkedWorkItem) === 'github'
+      ? initialLinkedWorkItem.number
+      : null
   })
 
   const [linkedGitLabIssue, setLinkedGitLabIssue] = useState<number | null>(() => {

@@ -99,6 +99,9 @@ export function getWorkspaceSourceProvider(item: WorkspaceSourceItemLike): Works
   if (item.type === 'mr' || isGitLabIssueUrl(item.url)) {
     return 'gitlab'
   }
+  if (item.type === 'pr' && /\/pulls\/\d+/.test(item.url)) {
+    return 'gitea'
+  }
   if (item.number === 0 && !item.url.includes('github.com')) {
     return 'linear'
   }

@@ -101,8 +101,15 @@ export function buildQuickCreationRequest(
         }
       : {}),
     ...(input.telemetrySource ? { telemetrySource: input.telemetrySource } : {}),
-    ...(input.linkedIssue != null ? { linkedIssue: input.linkedIssue } : {}),
-    ...(input.linkedPR != null ? { linkedPR: input.linkedPR } : {}),
+    ...(input.linkedIssue != null && input.linkedWorkItem?.provider !== 'gitea'
+      ? { linkedIssue: input.linkedIssue }
+      : {}),
+    ...(input.linkedPR != null && input.linkedWorkItem?.provider !== 'gitea'
+      ? { linkedPR: input.linkedPR }
+      : {}),
+    ...(input.linkedWorkItem?.provider === 'gitea' && input.linkedWorkItem.type === 'pr'
+      ? { linkedGiteaPR: input.linkedWorkItem.number }
+      : {}),
     ...(input.pushTarget ? { pushTarget: input.pushTarget } : {}),
     agent: input.agent,
     ...(input.agentLaunchRoute ? { agentLaunchRoute: input.agentLaunchRoute } : {}),
