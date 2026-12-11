@@ -1,15 +1,6 @@
-import {
-  AzureDevOpsIntegrationCard,
-  GiteaIntegrationCard
-} from '../../integrations/source-control/token-source-control-integration-cards'
+import { GiteaIntegrationCard } from '../../integrations/source-control/token-source-control-integration-cards'
 import { CnbIntegrationCard } from '../../integrations/source-control/cnb-integration-card'
-import { BitbucketIntegrationCard } from '../../integrations/source-control/bitbucket-integration-card'
-import {
-  GitHubIntegrationCard,
-  GitLabIntegrationCard
-} from '../../integrations/source-control/cli-source-control-integration-cards'
-import { JiraIntegrationCard } from '../../integrations/task-trackers/jira-integration-card'
-import { LinearIntegrationCard } from '../../integrations/task-trackers/linear-integration-card'
+import { GitHubIntegrationCard } from '../../integrations/source-control/cli-source-control-integration-cards'
 import { IntegrationCardPresentationProvider } from '../../integrations/presentation/integration-card-presentation'
 import { useIntegrationProviderStatusRefresh } from '../../../runtime/hosts/observations/use-integration-provider-status-refresh'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -55,35 +46,11 @@ export function IntegrationsPane({
           <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.github}>
             <GitHubIntegrationCard />
           </ProviderRow>
-          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitlab}>
-            <GitLabIntegrationCard />
-          </ProviderRow>
-          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.bitbucket}>
-            <BitbucketIntegrationCard />
-          </ProviderRow>
-          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.azuredevops}>
-            <AzureDevOpsIntegrationCard />
-          </ProviderRow>
           <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitea}>
             <GiteaIntegrationCard />
           </ProviderRow>
           <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.cnb}>
             <CnbIntegrationCard />
-          </ProviderRow>
-        </SettingsGroup>
-
-        <SettingsGroup
-          title={t('auto.components.settings.IntegrationsPane.70e885705b', 'Task providers')}
-          description={t(
-            'auto.components.settings.IntegrationsPane.3ba07f933b',
-            'Connect issue trackers Orca can use to browse tasks and start workspaces with linked context.'
-          )}
-        >
-          <ProviderRow>
-            <LinearIntegrationCard hostScope={hostScope} />
-          </ProviderRow>
-          <ProviderRow>
-            <JiraIntegrationCard hostScope={hostScope} />
           </ProviderRow>
         </SettingsGroup>
       </div>

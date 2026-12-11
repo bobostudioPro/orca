@@ -5,8 +5,7 @@ export const TASK_PROVIDERS: readonly TaskProvider[] = [
   'gitlab',
   'gitea',
   'cnb',
-  'linear',
-  'jira'
+  'linear'
 ]
 
 const TASK_PROVIDER_SET = new Set<TaskProvider>(TASK_PROVIDERS)
