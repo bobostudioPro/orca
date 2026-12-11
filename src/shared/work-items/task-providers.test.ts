@@ -50,3 +50,30 @@ describe('CNB task provider availability', () => {
     ).toEqual(['github', 'cnb'])
   })
 })
+
+describe('Gitee task provider availability', () => {
+  it('recognizes the gitee provider', () => {
+    expect(isTaskProvider('gitee')).toBe(true)
+  })
+
+  it('hides gitee until it is configured', () => {
+    expect(
+      filterAvailableTaskProviders(['github', 'gitee'], {
+        gitlabInstalled: false,
+        linearConnected: false,
+        giteeConfigured: false
+      })
+    ).toEqual(['github'])
+    expect(
+      filterAvailableTaskProviders(['github', 'gitee'], {
+        gitlabInstalled: false,
+        linearConnected: false,
+        giteeConfigured: true
+      })
+    ).toEqual(['github', 'gitee'])
+  })
+
+  it('keeps gitee in a normalized visible list', () => {
+    expect(normalizeVisibleTaskProviders(['gitee'])).toEqual(['gitee'])
+  })
+})

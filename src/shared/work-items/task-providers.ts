@@ -1,9 +1,10 @@
-export type TaskProvider = 'github' | 'gitlab' | 'gitea' | 'cnb' | 'linear' | 'jira'
+export type TaskProvider = 'github' | 'gitlab' | 'gitea' | 'gitee' | 'cnb' | 'linear' | 'jira'
 
 export const TASK_PROVIDERS: readonly TaskProvider[] = [
   'github',
   'gitlab',
   'gitea',
+  'gitee',
   'cnb',
   'linear'
 ]
@@ -60,6 +61,8 @@ export type TaskProviderAvailability = {
   linearConnected: boolean
   /** A Gitea / Forgejo server URL is configured on this host (token optional for public repos). */
   giteaConfigured?: boolean
+  /** Gitee is connected on this host (token optional for public repos). */
+  giteeConfigured?: boolean
   /** A CNB API URL is configured on this host (token optional for public repos). */
   cnbConfigured?: boolean
 }
@@ -108,6 +111,9 @@ function isTaskProviderAvailable(
   }
   if (provider === 'gitea') {
     return availability.giteaConfigured === true
+  }
+  if (provider === 'gitee') {
+    return availability.giteeConfigured === true
   }
   if (provider === 'cnb') {
     return availability.cnbConfigured === true

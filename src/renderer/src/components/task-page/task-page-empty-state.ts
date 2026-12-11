@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
-export type RepoBackedTaskEmptyStateProvider = 'github' | 'gitlab' | 'gitea' | 'cnb'
+export type RepoBackedTaskEmptyStateProvider = 'github' | 'gitlab' | 'gitea' | 'gitee' | 'cnb'
 
 export type RepoBackedTaskEmptyState = {
   title: string
@@ -14,6 +14,7 @@ export function getRepoBackedTaskEmptyState(
     selectedRepoCount: number
     gitlabView?: 'issues' | 'mrs' | 'todos'
     giteaView?: 'prs' | 'issues'
+    giteeView?: 'prs' | 'issues'
     cnbView?: 'prs' | 'issues'
   },
   t: Translate = translate
@@ -56,6 +57,23 @@ export function getRepoBackedTaskEmptyState(
           description: t(
             'auto.components.taskPageEmptyState.noCnbPrsDescription',
             'No CNB pull requests match this filter.'
+          )
+        }
+  }
+  if (args.provider === 'gitee') {
+    return args.giteeView === 'issues'
+      ? {
+          title: t('auto.components.taskPageEmptyState.noGiteeIssuesTitle', 'No Gitee issues'),
+          description: t(
+            'auto.components.taskPageEmptyState.noGiteeIssuesDescription',
+            'No Gitee issues match this filter.'
+          )
+        }
+      : {
+          title: t('auto.components.taskPageEmptyState.noGiteePrsTitle', 'No Gitee pull requests'),
+          description: t(
+            'auto.components.taskPageEmptyState.noGiteePrsDescription',
+            'No Gitee pull requests match this filter.'
           )
         }
   }

@@ -212,6 +212,7 @@ export function updateSettings(
     if ('visibleTaskProviders' in updates) {
       sanitizedUpdates.visibleTaskProvidersDefaultedForJira = true
       sanitizedUpdates.visibleTaskProvidersDefaultedForGitea = true
+      sanitizedUpdates.visibleTaskProvidersGiteeMigrationApplied = true
       sanitizedUpdates.visibleTaskProvidersCnbMigrationApplied = true
     }
   }

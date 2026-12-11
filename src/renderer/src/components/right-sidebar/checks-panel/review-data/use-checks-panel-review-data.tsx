@@ -4,6 +4,7 @@ import { checksPanelAsyncResultKey } from '../refresh/checks-panel-async-result-
 import { loadGitLabJobLogDetails } from '@/runtime/repository-gitlab/gitlab-job-trace-client'
 import { checksPanelLoadErrorMessage } from './checks-panel-forge-owner'
 import { forgeOwnerHostIdForWorkspace } from '@/runtime/source-control/forge/forge-credential-target'
+import { giteeApiFor } from '@/runtime/repository-gitee/gitee-owner-api'
 import type {
   PRCheckDetail,
   PRCheckRunDetails
@@ -16,7 +17,13 @@ import type { ChecksPanelComposerState } from '../review-actions/use-checks-pane
 
 type ChecksPanelReviewDataInput = Pick<
   ChecksPanelContextState,
-  'activeGitLabReview' | 'activeGiteaReview' | 'activeCnbReview' | 'pr' | 'prCacheKey' | 'prNumber'
+  | 'activeGitLabReview'
+  | 'activeGiteaReview'
+  | 'activeGiteeReview'
+  | 'activeCnbReview'
+  | 'pr'
+  | 'prCacheKey'
+  | 'prNumber'
 > &
   Pick<
     ChecksPanelControllerState,
@@ -37,6 +44,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   const {
     activeGitLabReview,
     activeGiteaReview,
+    activeGiteeReview,
     activeCnbReview,
     branch,
     fetchPRCheckDetails,
@@ -128,9 +136,9 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   )
 
   const handleLoadCheckDetails = useCallback(
-    (check: PRCheckDetail) => {
+    async (check: PRCheckDetail) => {
       if (!repo) {
-        return Promise.resolve(null)
+        return null
       }
       if (check.gitlabJobId) {
         return loadGitLabJobLogDetails({
@@ -141,8 +149,28 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
           projectRef: gitLabProjectRefRef.current
         })
       }
-      if (activeGiteaReview || activeCnbReview) {
-        // Gitea / Forgejo and CNB commit statuses expose a description and an external link, not a log API.
+      if (activeGiteeReview && check.checkRunId) {
+        try {
+          const ownerHostId = forgeOwnerHostIdForWorkspace(repo, activeWorktree)
+          const details = await giteeApiFor({
+            repoPath: repo.path,
+            repoId: repo.id,
+            repoOwnerExecutionHostId: ownerHostId
+          }).checkRunDetails({
+            repoPath: repo.path,
+            repoId: repo.id,
+            repoOwnerExecutionHostId: ownerHostId,
+            check
+          })
+          if (details) {
+            return details
+          }
+        } catch {
+          // Fall through to the provider-neutral description-only details.
+        }
+      }
+      if (activeGiteaReview || activeGiteeReview || activeCnbReview) {
+        // Gitea / Forgejo, Gitee and CNB checks expose a description and an external link, not a log API.
         const details: PRCheckRunDetails = {
           name: check.name,
           status: check.status,
@@ -157,7 +185,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
           annotations: [],
           jobs: []
         }
-        return Promise.resolve(details)
+        return details
       }
       return fetchPRCheckDetails(
         repo.path,
@@ -178,6 +206,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
       activeWorktree,
       gitLabProjectRefRef,
       activeGiteaReview,
+      activeGiteeReview,
       activeCnbReview
     ]
   )
@@ -189,16 +218,18 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
     ? 'gitlab'
     : activeGiteaReview
       ? 'gitea'
-      : activeCnbReview
-        ? 'cnb'
-        : JSON.stringify([
-            repo ? getRepoExecutionHostId(repo) : null,
-            checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo)
-          ])
+      : activeGiteeReview
+        ? 'gitee'
+        : activeCnbReview
+          ? 'cnb'
+          : JSON.stringify([
+              repo ? getRepoExecutionHostId(repo) : null,
+              checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo)
+            ])
   const [readCommentsIdentity, setReadCommentsIdentity] = useState(commentsReadIdentity)
   if (readCommentsIdentity !== commentsReadIdentity) {
     setReadCommentsIdentity(commentsReadIdentity)
-    if (!activeGitLabReview && !activeGiteaReview && !activeCnbReview) {
+    if (!activeGitLabReview && !activeGiteaReview && !activeGiteeReview && !activeCnbReview) {
       setComments(undefined)
       setCommentsLoading(false)
     }
@@ -208,7 +239,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   const getGitLabProjectRef = useCallback(() => gitLabProjectRefRef.current, [gitLabProjectRefRef])
 
   useEffect(() => {
-    if (activeGitLabReview || activeGiteaReview || activeCnbReview) {
+    if (activeGitLabReview || activeGiteaReview || activeGiteeReview || activeCnbReview) {
       return
     }
     if (!repo || !prNumber) {
@@ -252,6 +283,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   }, [
     activeGitLabReview,
     activeGiteaReview,
+    activeGiteeReview,
     activeCnbReview,
     repo,
     prNumber,
@@ -288,6 +320,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   }, [
     activeGitLabReview,
     activeGiteaReview,
+    activeGiteeReview,
     activeCnbReview,
     fetchComments,
     isPanelVisible,

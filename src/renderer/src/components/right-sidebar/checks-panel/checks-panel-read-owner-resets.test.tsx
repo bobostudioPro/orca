@@ -96,6 +96,7 @@ function TimerHost({
     fetchChecks,
     fetchGitLabDetails: fetchChecks,
     fetchGiteaDetails: fetchChecks,
+    fetchGiteeDetails: fetchChecks,
     fetchCnbDetails: fetchChecks
   })
   return null

@@ -21,9 +21,11 @@ export function checksPanelManualRefreshProvider(
           ? 'azure-devops'
           : model.linkedGiteaPR != null
             ? 'gitea'
-            : model.linkedCnbPR != null
-              ? 'cnb'
-              : model.hostedReviewCreateProvider)
+            : model.linkedGiteePR != null
+              ? 'gitee'
+              : model.linkedCnbPR != null
+                ? 'cnb'
+                : model.hostedReviewCreateProvider)
   )
 }
 
@@ -86,6 +88,7 @@ export function refreshHostedReviewForClick(
     linkedBitbucketPR: model.linkedBitbucketPR,
     linkedAzureDevOpsPR: model.linkedAzureDevOpsPR,
     linkedGiteaPR: model.linkedGiteaPR,
+    linkedGiteePR: model.linkedGiteePR,
     linkedCnbPR: model.linkedCnbPR
   })
 }
@@ -100,9 +103,11 @@ export async function refreshChecksPanelHostedReview(
     branch,
     activeGitLabReview,
     activeGiteaReview,
+    activeGiteeReview,
     activeCnbReview,
     fetchGitLabDetails,
     fetchGiteaDetails,
+    fetchGiteeDetails,
     fetchCnbDetails
   } = model
   if (!repo || !branch) {
@@ -117,7 +122,7 @@ export async function refreshChecksPanelHostedReview(
   if (!isCurrentRequest()) {
     return 'superseded'
   }
-  if (provider !== 'gitlab' && provider !== 'gitea' && provider !== 'cnb') {
+  if (provider !== 'gitlab' && provider !== 'gitea' && provider !== 'gitee' && provider !== 'cnb') {
     return 'review'
   }
   // The published card is the panel's selection. A newer lookup (a title save, say) can publish a
@@ -138,6 +143,25 @@ export async function refreshChecksPanelHostedReview(
       await fetchGiteaDetails({
         prNumberOverride: refreshedGiteaReview.number,
         headShaOverride: refreshedGiteaReview.headSha,
+        commitAsCurrent: true,
+        isRequestCurrent: isCurrentRequest
+      })
+      return 'review'
+    }
+    return 'no-review'
+  }
+  if (provider === 'gitee') {
+    const refreshedGiteeReview = published
+      ? published.data?.provider === 'gitee'
+        ? published.data
+        : null
+      : refreshedReview?.provider === 'gitee'
+        ? refreshedReview
+        : activeGiteeReview
+    if (refreshedGiteeReview) {
+      await fetchGiteeDetails({
+        prNumberOverride: refreshedGiteeReview.number,
+        headShaOverride: refreshedGiteeReview.headSha,
         commitAsCurrent: true,
         isRequestCurrent: isCurrentRequest
       })

@@ -6,7 +6,7 @@ import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { WorkItemDetailsFetcher } from './use-work-item-details-fetch'
 
 export async function refreshWorkItemHostedReviewAfterMutation(args: {
-  provider: 'gitea' | 'cnb'
+  provider: 'gitea' | 'gitee' | 'cnb'
   activeReview: HostedReviewInfo | null
   repo: Repo
   branch: string
@@ -29,6 +29,7 @@ export async function refreshWorkItemHostedReviewAfterMutation(args: {
     linkedBitbucketPR: args.worktree?.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: args.worktree?.linkedAzureDevOpsPR ?? null,
     linkedGiteaPR: args.worktree?.linkedGiteaPR ?? null,
+    linkedGiteePR: args.worktree?.linkedGiteePR ?? null,
     linkedCnbPR: args.worktree?.linkedCnbPR ?? null
   }).catch(() => null)
   const refreshedProviderReview =

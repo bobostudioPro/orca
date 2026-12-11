@@ -18,6 +18,7 @@ const PUBLIC_REFERENCE_HOSTS = new Set([
   'github.com',
   'gitlab.com',
   'codeberg.org',
+  'gitee.com',
   'bitbucket.org',
   'dev.azure.com'
 ])
@@ -35,6 +36,7 @@ const CASE_INSENSITIVE_PATH_PROVIDERS: ReadonlySet<WorkspaceAttachment['provider
   'github',
   'gitlab',
   'gitea',
+  'gitee',
   'cnb'
 ])
 
@@ -159,17 +161,28 @@ function parseReferenceRoute(
   }
   const git = /^(\/[^/]+\/[^/]+)\/(pull|pulls|issues)\/(\d+)(?:\/.*)?$/.exec(url.pathname)
   if (git && url.hostname !== 'linear.app' && url.hostname !== 'gitlab.com') {
+    const publicProvider = referenceHostProvider(url.hostname)
     const provider =
-      url.hostname === 'github.com' || git[2] === 'pull'
-        ? 'github'
-        : url.hostname === 'codeberg.org' || git[2] === 'pulls'
-          ? 'gitea'
-          : url.hostname === 'bitbucket.org'
-            ? 'bitbucket'
+      publicProvider === 'github' ||
+      publicProvider === 'gitea' ||
+      publicProvider === 'gitee' ||
+      publicProvider === 'bitbucket'
+        ? publicProvider
+        : git[2] === 'pull'
+          ? 'github'
+          : git[2] === 'pulls'
+            ? providerHint === 'gitee'
+              ? 'gitee'
+              : 'gitea'
             : providerHint
-    if (provider === 'github' || provider === 'gitea' || provider === 'bitbucket') {
+    if (
+      provider === 'github' ||
+      provider === 'gitea' ||
+      provider === 'gitee' ||
+      provider === 'bitbucket'
+    ) {
       if (
-        (git[2] === 'pulls' && provider !== 'gitea') ||
+        (git[2] === 'pulls' && provider !== 'gitea' && provider !== 'gitee') ||
         (git[2] === 'pull' && provider !== 'github')
       ) {
         throw new Error('The reference URL does not match its provider.')
@@ -294,7 +307,7 @@ export function matchesWorkspaceReferenceQuery(
   }
   if (query.kind === 'issue-url') {
     return (
-      (item.provider === 'github' || item.provider === 'gitea') &&
+      (item.provider === 'github' || item.provider === 'gitea' || item.provider === 'gitee') &&
       referenceRoute(item) === query.route
     )
   }

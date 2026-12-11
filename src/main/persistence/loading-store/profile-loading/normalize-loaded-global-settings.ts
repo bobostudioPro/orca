@@ -240,6 +240,7 @@ export function normalizeLoadedGlobalSettings(
     sourceControlGroupOrder: normalizedSourceControlGroupOrder,
     giteaApiBaseUrl: normalizeGiteaApiBaseUrlSetting(parsed.settings?.giteaApiBaseUrl),
     visibleTaskProvidersDefaultedForGitea: true,
+    visibleTaskProvidersGiteeMigrationApplied: true,
     visibleTaskProvidersCnbMigrationApplied: true,
     // Refresh the legacy projection for rollback builds that still read commitMessageAi.
     commitMessageAi: projectSourceControlAiToLegacyCommitMessageAi(

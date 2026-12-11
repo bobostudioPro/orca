@@ -55,6 +55,8 @@ export type SmartWorkspaceNameSelection = {
     | 'gitlab-issue'
     | 'gitea-pr'
     | 'gitea-issue'
+    | 'gitee-pr'
+    | 'gitee-issue'
     | 'cnb-pr'
     | 'cnb-issue'
     | 'branch'

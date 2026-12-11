@@ -93,6 +93,7 @@ export function ChecksPanelActiveContent({
     isResolvingConflictsWithAI,
     linkedGitLabMR,
     linkedGiteaPR,
+    linkedGiteePR,
     linkedCnbPR,
     manualRefreshError,
     pendingCommentResolutionRef,
@@ -141,7 +142,10 @@ export function ChecksPanelActiveContent({
           canUnlinkReview={
             activeReview.provider === 'github'
               ? true
-              : linkedGitLabMR !== null || linkedGiteaPR !== null || linkedCnbPR !== null
+              : linkedGitLabMR !== null ||
+                linkedGiteaPR !== null ||
+                linkedGiteePR !== null ||
+                linkedCnbPR !== null
           }
           modifierHintDestination={hostedReviewModifierHintDestination}
           onRefresh={() => void handleRefresh()}

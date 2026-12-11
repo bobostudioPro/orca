@@ -32,7 +32,7 @@ export function useTaskPageSourceSummary(model: TaskPageSourceAvailabilityPrelud
     Partial<Record<TaskProvider, TaskSourceAvailabilityNotice>>
   >(() => {
     const availabilityForContexts = (
-      provider: Extract<TaskProvider, 'github' | 'gitlab' | 'gitea'>,
+      provider: Extract<TaskProvider, 'github' | 'gitlab' | 'gitea' | 'gitee'>,
       contexts: readonly TaskSourceContext[]
     ): TaskSourceHostAvailability[] => [
       ...contexts.flatMap((context) => {
@@ -91,6 +91,18 @@ export function useTaskPageSourceSummary(model: TaskPageSourceAvailabilityPrelud
             'gitea',
             selectedRepos
               .map((repo) => getTaskPageRepoSourceContext(repo, 'gitea'))
+              .filter((context): context is TaskSourceContext => context !== null)
+          )
+        }) ?? undefined,
+      gitee:
+        getTaskSourceAvailabilityNotice({
+          providerLabel: labelFor('gitee'),
+          sourceCount: selectedRepos.length,
+          hostLabelById,
+          hostAvailability: availabilityForContexts(
+            'gitee',
+            selectedRepos
+              .map((repo) => getTaskPageRepoSourceContext(repo, 'gitee'))
               .filter((context): context is TaskSourceContext => context !== null)
           )
         }) ?? undefined,

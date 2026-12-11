@@ -1,14 +1,17 @@
+/* eslint-disable max-lines -- Why: every provider's workspace-composer wiring shares one attachment lookup and modal-open contract. */
 import type { TaskPageSearchActionsModel } from './use-task-page-search-actions'
 import { useCallback } from 'react'
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
 import type { GiteaWorkItem } from '../../../../shared/gitea/gitea-types'
+import type { GiteeWorkItem } from '../../../../shared/gitee/gitee-types'
 import type { CnbWorkItem } from '../../../../shared/cnb/cnb-types'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
 import { useAppStore } from '@/store'
 import { getWorkItemRepo } from '@/lib/work-items/work-item-repo-row'
 import { findGithubWorkItemWorkspaceAttachment } from '@/lib/work-items/github/github-work-item-workspace-attachment'
 import { findGiteaWorkItemWorkspaceAttachment } from '@/lib/work-items/gitea/gitea-work-item-workspace-attachment'
+import { findGiteeWorkItemWorkspaceAttachment } from '@/lib/work-items/gitee/gitee-work-item-workspace-attachment'
 import { findCnbWorkItemWorkspaceAttachment } from '@/lib/work-items/cnb/cnb-work-item-workspace-attachment'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { toast } from 'sonner'
@@ -17,6 +20,7 @@ import {
   getGitHubWorkItemWorkspaceSeed,
   getGitLabWorkItemWorkspaceSeed,
   getGiteaWorkItemWorkspaceSeed,
+  getGiteeWorkItemWorkspaceSeed,
   getCnbWorkItemWorkspaceSeed
 } from './task-page-source-context'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
@@ -193,6 +197,72 @@ export function useTaskPageWorkspaceActions<Model extends TaskPageWorkspaceActio
     },
     [handleUseGiteaItem]
   )
+  const openComposerForGiteeItem = useCallback(
+    (item: GiteeWorkItem): void => {
+      const linkedWorkItem: LinkedWorkItemSummary = {
+        provider: 'gitee',
+        type: item.type,
+        number: Number(item.number) || 0,
+        ...(typeof item.number === 'string' ? { identifier: item.number } : {}),
+        title: item.title,
+        url: item.url,
+        ...(item.repoId ? { repoId: item.repoId } : {})
+      }
+      openModal('new-workspace-composer', {
+        linkedWorkItem,
+        taskSourceContext: getTaskPageRepoSourceContext(
+          item.repoId
+            ? getWorkItemRepo(repos, { repoId: item.repoId, repoHostId: item.repoHostId })
+            : undefined,
+          'gitee'
+        ),
+        prefilledName: getGiteeWorkItemWorkspaceSeed(item),
+        initialRepoId: item.repoId,
+        ...(item.type === 'pr' && item.headRef ? { initialBaseBranch: item.headRef } : {}),
+        telemetrySource: 'sidebar'
+      })
+    },
+    [openModal, repos]
+  )
+  const handleUseGiteeItem = useCallback(
+    (item: GiteeWorkItem): void => {
+      openComposerForGiteeItem(item)
+    },
+    [openComposerForGiteeItem]
+  )
+  const handleOpenOrUseGiteeItem = useCallback(
+    (item: GiteeWorkItem): void => {
+      const currentAttached = findGiteeWorkItemWorkspaceAttachment(
+        useAppStore.getState().allWorktrees(),
+        item.repoId,
+        item.type,
+        item.number,
+        item.url,
+        item.type === 'pr' ? item.headRef : undefined
+      )
+      if (!currentAttached) {
+        handleUseGiteeItem(item)
+        return
+      }
+      const result = activateAndRevealWorktree(currentAttached.id, {
+        navigationIntent: 'user-open'
+      })
+      if (result === false) {
+        toast.error(
+          item.type === 'pr'
+            ? translate(
+                'auto.components.TaskPage.534a9c6017',
+                'Unable to open the workspace attached to this pull request.'
+              )
+            : translate(
+                'auto.components.TaskPage.585dba2989',
+                'Unable to open the workspace attached to this issue.'
+              )
+        )
+      }
+    },
+    [handleUseGiteeItem]
+  )
   const openComposerForCnbItem = useCallback(
     (item: CnbWorkItem): void => {
       const linkedWorkItem: LinkedWorkItemSummary = {
@@ -268,6 +338,9 @@ export function useTaskPageWorkspaceActions<Model extends TaskPageWorkspaceActio
     openComposerForGiteaItem: typeof openComposerForGiteaItem
     handleUseGiteaItem: typeof handleUseGiteaItem
     handleOpenOrUseGiteaItem: typeof handleOpenOrUseGiteaItem
+    openComposerForGiteeItem: typeof openComposerForGiteeItem
+    handleUseGiteeItem: typeof handleUseGiteeItem
+    handleOpenOrUseGiteeItem: typeof handleOpenOrUseGiteeItem
     openComposerForCnbItem: typeof openComposerForCnbItem
     handleUseCnbItem: typeof handleUseCnbItem
     handleOpenOrUseCnbItem: typeof handleOpenOrUseCnbItem
@@ -281,6 +354,9 @@ export function useTaskPageWorkspaceActions<Model extends TaskPageWorkspaceActio
     openComposerForGiteaItem,
     handleUseGiteaItem,
     handleOpenOrUseGiteaItem,
+    openComposerForGiteeItem,
+    handleUseGiteeItem,
+    handleOpenOrUseGiteeItem,
     openComposerForCnbItem,
     handleUseCnbItem,
     handleOpenOrUseCnbItem

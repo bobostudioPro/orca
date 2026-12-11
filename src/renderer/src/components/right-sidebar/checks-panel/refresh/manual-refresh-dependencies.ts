@@ -42,6 +42,7 @@ export type ChecksPanelManualRefreshInput = Pick<
     ChecksPanelContextState,
     | 'activeGitLabReview'
     | 'activeGiteaReview'
+    | 'activeGiteeReview'
     | 'activeCnbReview'
     | 'activeReview'
     | 'fallbackGitHubPRNumber'
@@ -52,6 +53,7 @@ export type ChecksPanelManualRefreshInput = Pick<
     | 'linkedAzureDevOpsPR'
     | 'linkedBitbucketPR'
     | 'linkedGiteaPR'
+    | 'linkedGiteePR'
     | 'linkedCnbPR'
     | 'linkedGitLabMR'
     | 'linkedPR'
@@ -60,5 +62,8 @@ export type ChecksPanelManualRefreshInput = Pick<
     | 'prNumber'
   > &
   Pick<ChecksPanelReviewState, 'hostedReviewCreateProvider'> &
-  Pick<ChecksPanelPollingState, 'fetchGitLabDetails' | 'fetchGiteaDetails' | 'fetchCnbDetails'> &
+  Pick<
+    ChecksPanelPollingState,
+    'fetchGitLabDetails' | 'fetchGiteaDetails' | 'fetchGiteeDetails' | 'fetchCnbDetails'
+  > &
   Pick<ChecksPanelComposerState, 'isCurrentAsyncResult'>

@@ -132,6 +132,7 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
           gitlabInstalled: preflightStatusCurrent && preflightStatus?.glab?.installed === true,
           linearConnected: linearConnected === true,
           giteaConfigured: preflightStatusCurrent && preflightStatus?.gitea?.configured === true,
+          giteeConfigured: preflightStatusCurrent && preflightStatus?.gitee?.configured === true,
           cnbConfigured: preflightStatusCurrent && preflightStatus?.cnb?.configured === true
         },
         defaultTaskSource
@@ -143,6 +144,7 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
       preflightStatusCurrent,
       preflightStatus?.glab?.installed,
       preflightStatus?.gitea?.configured,
+      preflightStatus?.gitee?.configured,
       preflightStatus?.cnb?.configured
     ]
   )

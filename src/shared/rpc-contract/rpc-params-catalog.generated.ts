@@ -999,6 +999,18 @@ import {
   GiteaWorkItemDetailsParams
 } from './source-control/gitea-params'
 import {
+  GiteeAddPRCommentParams,
+  GiteeCheckRunDetailsParams,
+  GiteeConnectParams,
+  GiteeListIssuesParams,
+  GiteeListPRsParams,
+  GiteeMergePRParams,
+  GiteePRChecksParams,
+  GiteePRFilesParams,
+  GiteeUpdatePRParams,
+  GiteeWorkItemDetailsParams
+} from './source-control/gitee-params'
+import {
   AddIssueComment,
   AddMRComment,
   AddMRInlineComment,
@@ -1929,6 +1941,18 @@ export const RPC_PARAMS_BY_METHOD = {
   'gitea.status': null,
   'gitea.updatePR': GiteaUpdatePRParams,
   'gitea.workItemDetails': GiteaWorkItemDetailsParams,
+  'gitee.addPRComment': GiteeAddPRCommentParams,
+  'gitee.checkRunDetails': GiteeCheckRunDetailsParams,
+  'gitee.connect': GiteeConnectParams,
+  'gitee.disconnect': null,
+  'gitee.listIssues': GiteeListIssuesParams,
+  'gitee.listPRs': GiteeListPRsParams,
+  'gitee.mergePR': GiteeMergePRParams,
+  'gitee.prChecks': GiteePRChecksParams,
+  'gitee.prFiles': GiteePRFilesParams,
+  'gitee.status': null,
+  'gitee.updatePR': GiteeUpdatePRParams,
+  'gitee.workItemDetails': GiteeWorkItemDetailsParams,
   'github.addIssueComment': IssueComment,
   'github.addPRReviewComment': PRReviewComment,
   'github.addPRReviewCommentReply': PRReviewCommentReply,

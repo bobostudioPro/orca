@@ -202,6 +202,7 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
                   options?.linkedBitbucketPR == null &&
                   options?.linkedAzureDevOpsPR == null &&
                   options?.linkedGiteaPR == null &&
+                  options?.linkedGiteePR == null &&
                   options?.linkedCnbPR == null
                     ? { branchLookupGitHubPRNumber: review.number }
                     : {})

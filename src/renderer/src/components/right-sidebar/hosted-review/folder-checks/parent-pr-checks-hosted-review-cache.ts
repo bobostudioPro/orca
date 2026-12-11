@@ -38,7 +38,7 @@ export function canUseParentPrChecksHostedReviewCacheEntry(
     worktree.linkedGitLabMR ?? null,
     worktree.linkedBitbucketPR ?? null,
     worktree.linkedAzureDevOpsPR ?? null,
-    worktree.linkedGiteaPR ?? null,
+    worktree.linkedGiteaPR ?? worktree.linkedGiteePR ?? null,
     {
       reviewHintKey: entry.linkedReviewHintKey,
       suppressedGitHubPR: worktree.suppressedGitHubPR ?? null
@@ -63,6 +63,8 @@ function getLinkedReviewNumberForProvider(
       return worktree.linkedAzureDevOpsPR ?? null
     case 'gitea':
       return worktree.linkedGiteaPR ?? null
+    case 'gitee':
+      return worktree.linkedGiteePR ?? null
     case 'cnb':
       return worktree.linkedCnbPR ?? null
     case 'unsupported':
@@ -76,6 +78,7 @@ function hasLinkedReview(worktree: Worktree): boolean {
     worktree.linkedGitLabMR != null ||
     worktree.linkedBitbucketPR != null ||
     worktree.linkedAzureDevOpsPR != null ||
-    worktree.linkedGiteaPR != null
+    worktree.linkedGiteaPR != null ||
+    worktree.linkedGiteePR != null
   )
 }

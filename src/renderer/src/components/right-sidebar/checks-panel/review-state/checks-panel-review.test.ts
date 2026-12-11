@@ -23,6 +23,7 @@ function select(hostedReview: HostedReviewInfo | null) {
     linkedBitbucketPR: null,
     linkedAzureDevOpsPR: null,
     linkedGiteaPR: null,
+    linkedGiteePR: null,
     linkedCnbPR: null
   })
 }
@@ -35,6 +36,15 @@ describe('selectChecksPanelReview', () => {
   it('promotes a CNB hosted review into the panel', () => {
     const cnbReview: HostedReviewInfo = { ...giteaReview, provider: 'cnb' }
     expect(select(cnbReview)).toBe(cnbReview)
+  })
+
+  it('promotes a Gitee hosted review into the panel', () => {
+    const giteeReview: HostedReviewInfo = {
+      ...giteaReview,
+      provider: 'gitee',
+      url: 'https://gitee.com/acme/pagecat/pulls/3'
+    }
+    expect(select(giteeReview)).toBe(giteeReview)
   })
 
   it('still hides providers whose details the panel cannot read', () => {

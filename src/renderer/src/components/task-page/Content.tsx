@@ -8,6 +8,7 @@ import { TaskPageGitHubList } from './github/listing/List'
 import { TaskPageGitLabTodoList } from './gitlab/TodoList'
 import { TaskPageGitLabItemList } from './gitlab/ItemList'
 import { TaskPageGiteaItemList } from './gitea/ItemList'
+import { TaskPageGiteeItemList } from './gitee/ItemList'
 import { TaskPageCnbItemList } from './cnb/ItemList'
 import { GiteaItemPage } from '@/components/gitea-item-page/GiteaItemPage'
 import { CnbItemPage } from '@/components/cnb-item-page/CnbItemPage'
@@ -126,6 +127,8 @@ export function TaskPageContent({
     <TaskPageGitLabItemList model={model} />
   ) : taskSource === 'gitea' ? (
     <TaskPageGiteaItemList model={model} />
+  ) : taskSource === 'gitee' ? (
+    <TaskPageGiteeItemList model={model} />
   ) : taskSource === 'cnb' ? (
     <TaskPageCnbItemList model={model} />
   ) : (

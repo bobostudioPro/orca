@@ -3,6 +3,7 @@ import { TaskPageLinearFilters } from './linear/Filters'
 import { TaskPageJiraFilters } from './jira/Filters'
 import { TaskPageGitLabFilters } from './gitlab/Filters'
 import { TaskPageGiteaFilters } from './gitea/Filters'
+import { TaskPageGiteeFilters } from './gitee/Filters'
 import { TaskPageCnbFilters } from './cnb/Filters'
 import { TaskPageListBands } from './ListBands'
 export function TaskPageProviderFilters({
@@ -19,6 +20,8 @@ export function TaskPageProviderFilters({
     <TaskPageGitLabFilters model={model} />
   ) : taskSource === 'gitea' ? (
     <TaskPageGiteaFilters model={model} />
+  ) : taskSource === 'gitee' ? (
+    <TaskPageGiteeFilters model={model} />
   ) : taskSource === 'cnb' ? (
     <TaskPageCnbFilters model={model} />
   ) : (

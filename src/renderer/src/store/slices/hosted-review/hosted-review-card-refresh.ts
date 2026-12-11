@@ -22,6 +22,7 @@ type RefreshHostedReviewCardArgs = {
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
   linkedGiteaPR?: number | null
+  linkedGiteePR?: number | null
   linkedCnbPR?: number | null
   repoOwnerExecutionHostId?: string
 }
@@ -46,6 +47,7 @@ export function refreshHostedReviewCard(
     linkedBitbucketPR: args.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
     linkedGiteaPR: args.linkedGiteaPR ?? null,
+    linkedGiteePR: args.linkedGiteePR ?? null,
     linkedCnbPR: args.linkedCnbPR ?? null
   })
 }

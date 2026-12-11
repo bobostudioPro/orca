@@ -100,6 +100,14 @@ export function reviewCopy(provider: HostedReviewProvider): {
         'Connect Gitea / Forgejo in Settings > Integrations, or set ORCA_GITEA_TOKEN and ORCA_GITEA_API_BASE_URL'
     }
   }
+  if (provider === 'gitee') {
+    return {
+      shortLabel: 'PR',
+      reviewLabel: 'pull request',
+      providerName: 'Gitee',
+      authInstruction: 'Connect Gitee in Settings > Integrations, or set ORCA_GITEE_TOKEN'
+    }
+  }
   if (provider === 'cnb') {
     return {
       shortLabel: 'PR',
@@ -138,6 +146,11 @@ export async function isProviderAuthenticated(
   }
   if (provider === 'gitea') {
     return (await import('../gitea/pull-request-creation')).isGiteaReviewCreationAuthenticated()
+  }
+  if (provider === 'gitee') {
+    return (await import('../gitee/client'))
+      .getGiteeAuthStatus()
+      .then((status) => status.authenticated)
   }
   if (provider === 'cnb') {
     return (await import('../cnb/client')).isCnbReviewCreationAuthenticated()

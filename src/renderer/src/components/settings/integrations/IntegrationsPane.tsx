@@ -1,4 +1,5 @@
 import { GiteaIntegrationCard } from '../../integrations/source-control/token-source-control-integration-cards'
+import { GiteeIntegrationCard } from '../../integrations/source-control/gitee-integration-card'
 import { CnbIntegrationCard } from '../../integrations/source-control/cnb-integration-card'
 import { GitHubIntegrationCard } from '../../integrations/source-control/cli-source-control-integration-cards'
 import { IntegrationCardPresentationProvider } from '../../integrations/presentation/integration-card-presentation'
@@ -48,6 +49,9 @@ export function IntegrationsPane({
           </ProviderRow>
           <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitea}>
             <GiteaIntegrationCard />
+          </ProviderRow>
+          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitee}>
+            <GiteeIntegrationCard />
           </ProviderRow>
           <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.cnb}>
             <CnbIntegrationCard />

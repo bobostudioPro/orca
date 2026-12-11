@@ -28,6 +28,7 @@ type LinkedReviewNumbers = {
   linkedBitbucketPR: number | null
   linkedAzureDevOpsPR: number | null
   linkedGiteaPR: number | null
+  linkedGiteePR: number | null
   linkedCnbPR?: number | null
 }
 
@@ -48,6 +49,7 @@ type WorktreeCardPrDisplayOptions = {
   /** GitHub PR number proven by a branch-scoped lookup. */
   branchLookupGitHubPRNumber?: number | null
   suppressedGitHubPR?: number | null
+  linkedGiteePR?: number | null
 }
 
 function getLinkedReviewNumber(
@@ -65,6 +67,8 @@ function getLinkedReviewNumber(
       return links.linkedAzureDevOpsPR
     case 'gitea':
       return links.linkedGiteaPR
+    case 'gitee':
+      return links.linkedGiteePR
     case 'cnb':
       return links.linkedCnbPR ?? null
   }
@@ -112,14 +116,16 @@ export function getWorktreeCardPrDisplay(
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
-    linkedGiteaPR
+    linkedGiteaPR,
+    linkedGiteePR: options.linkedGiteePR ?? null
   }
   const hasLinkedReview =
     linkedPR !== null ||
     linkedGitLabMR !== null ||
     linkedBitbucketPR !== null ||
     linkedAzureDevOpsPR !== null ||
-    linkedGiteaPR !== null
+    linkedGiteaPR !== null ||
+    links.linkedGiteePR !== null
   if (
     review?.provider === 'github' &&
     isGitHubPRSuppressed(

@@ -9,6 +9,7 @@ describe('migrateLoadedTaskProviderSettings', () => {
       defaultTaskSource: 'github',
       jiraDefaulted: true,
       giteaDefaulted: true,
+      giteeDefaulted: true,
       cnbDefaulted: false,
       markNeedsSave: () => {
         saves += 1
@@ -22,6 +23,7 @@ describe('migrateLoadedTaskProviderSettings', () => {
       defaultTaskSource: 'github',
       jiraDefaulted: true,
       giteaDefaulted: true,
+      giteeDefaulted: true,
       cnbDefaulted: true,
       markNeedsSave: () => {
         saves += 1

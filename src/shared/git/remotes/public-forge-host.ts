@@ -1,6 +1,13 @@
 import { foldWwwHostAlias, normalizeForgeWebHost } from './git-remote-host-alias'
 
-type PublicForgeProvider = 'github' | 'gitlab' | 'bitbucket' | 'azure-devops' | 'gitea' | 'cnb'
+type PublicForgeProvider =
+  | 'github'
+  | 'gitlab'
+  | 'bitbucket'
+  | 'azure-devops'
+  | 'gitea'
+  | 'gitee'
+  | 'cnb'
 
 /** Ownership only: callers retain their original endpoint and persisted host identity. */
 export function getPublicForgeProviderForHost(host: string): PublicForgeProvider | null {
@@ -23,6 +30,9 @@ export function getPublicForgeProviderForHost(host: string): PublicForgeProvider
   }
   if (hostname === 'codeberg.org') {
     return 'gitea'
+  }
+  if (hostname === 'gitee.com') {
+    return 'gitee'
   }
   return hostname === 'cnb.cool' || hostname === 'api.cnb.cool' ? 'cnb' : null
 }

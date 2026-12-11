@@ -6,6 +6,7 @@ type WorktreeReviewLink = Partial<{
   linkedBitbucketPR: number
   linkedAzureDevOpsPR: number
   linkedGiteaPR: number
+  linkedGiteePR: number
   linkedCnbPR: number
 }>
 
@@ -15,6 +16,7 @@ type HostedReviewLookupLink = Partial<{
   linkedBitbucketPR: number
   linkedAzureDevOpsPR: number
   linkedGiteaPR: number
+  linkedGiteePR: number
   linkedCnbPR: number
 }>
 
@@ -39,6 +41,8 @@ export function resolveCreatedHostedReviewLink(
       }
     case 'gitea':
       return { worktree: { linkedGiteaPR: number }, lookup: { linkedGiteaPR: number } }
+    case 'gitee':
+      return { worktree: { linkedGiteePR: number }, lookup: { linkedGiteePR: number } }
     case 'cnb':
       return { worktree: { linkedCnbPR: number }, lookup: { linkedCnbPR: number } }
     case 'bitbucket':

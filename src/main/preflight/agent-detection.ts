@@ -14,6 +14,7 @@ import type {
 } from './token-provider-status'
 import { getBitbucketAuthStatus } from '../bitbucket/client'
 import { getGiteaAuthStatus } from '../gitea/client'
+import { getGiteeAuthStatus } from '../gitee/client'
 import { getCnbAuthStatus } from '../cnb/client'
 import { _resetKnownHostsCache } from '../gitlab/projects/gitlab-known-host-probe'
 import type { WslPreflightTarget } from '../ipc/preflight/preflight-wsl-agent-detection'
@@ -64,6 +65,7 @@ export type PreflightStatus = {
   bitbucket?: IntegrationAccountStatus
   azureDevOps?: TokenProviderPreflightStatus
   gitea?: TokenProviderPreflightStatus
+  gitee?: TokenProviderPreflightStatus
   cnb?: TokenProviderPreflightStatus
 }
 
@@ -306,7 +308,7 @@ async function executePreflightCheck(
     : cachedLocal?.result.gh.authenticated
 
   // Preserve unrelated integration results on an automatic retry.
-  const [git, gh, glab, bitbucket, azureDevOps, gitea, cnb] = await Promise.all([
+  const [git, gh, glab, bitbucket, azureDevOps, gitea, gitee, cnb] = await Promise.all([
     previousLocalStatus?.git ?? detectCommandRuntime('git', context),
     readProviderCliStatus(
       'gh',
@@ -318,6 +320,7 @@ async function executePreflightCheck(
     previousLocalStatus ? previousLocalStatus.bitbucket : getBitbucketAuthStatus(),
     previousLocalStatus ? previousLocalStatus.azureDevOps : getAzureDevOpsAuthStatus(),
     previousLocalStatus ? previousLocalStatus.gitea : getGiteaAuthStatus(),
+    previousLocalStatus ? previousLocalStatus.gitee : getGiteeAuthStatus(),
     previousLocalStatus ? previousLocalStatus.cnb : getCnbAuthStatus()
   ])
 
@@ -328,6 +331,7 @@ async function executePreflightCheck(
     bitbucket,
     azureDevOps,
     gitea,
+    gitee,
     cnb
   }
   if (glab.absent) {

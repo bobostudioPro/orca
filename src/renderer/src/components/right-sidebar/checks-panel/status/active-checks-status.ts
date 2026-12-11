@@ -110,6 +110,7 @@ function computeActiveChecksStatus(state: ActiveChecksStatusState): CheckStatus 
     (activeWorktree.linkedBitbucketPR ?? null) !== null ||
     (activeWorktree.linkedAzureDevOpsPR ?? null) !== null ||
     (activeWorktree.linkedGiteaPR ?? null) !== null ||
+    (activeWorktree.linkedGiteePR ?? null) !== null ||
     (activeWorktree.linkedCnbPR ?? null) !== null
   ) {
     return null

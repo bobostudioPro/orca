@@ -6,6 +6,7 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 export const INTEGRATION_SETTING_TARGET_IDS = {
   github: 'integrations-github',
   gitea: 'integrations-gitea',
+  gitee: 'integrations-gitee',
   cnb: 'integrations-cnb'
 } as const
 
@@ -49,6 +50,32 @@ export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
         'auto.components.settings.integrations.search.33180e8c10',
         'self-hosted'
       ),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.c450244ad7',
+        'integration'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.8c568d761c',
+        'pull request'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.2ec2bd328c',
+        'api token'
+      )
+    ]
+  },
+  {
+    targetSectionId: INTEGRATION_SETTING_TARGET_IDS.gitee,
+    title: translate(
+      'auto.components.settings.integrations.search.giteeTitle',
+      'Gitee integration'
+    ),
+    description: translate(
+      'auto.components.settings.integrations.search.giteeDescription',
+      'Gitee pull requests, issues and commit checks via a personal access token.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('auto.components.settings.integrations.search.gitee', 'gitee'),
       ...translateSearchKeyword(
         'auto.components.settings.integrations.search.c450244ad7',
         'integration'

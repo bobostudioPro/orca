@@ -33,6 +33,7 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
     provider !== 'bitbucket' &&
     provider !== 'azure-devops' &&
     provider !== 'gitea' &&
+    provider !== 'gitee' &&
     provider !== 'cnb'
   ) {
     return null
@@ -52,7 +53,10 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
   }
   const identifier =
     nonEmpty(raw.identifier) ?? nonEmpty(raw.linearIdentifier) ?? nonEmpty(raw.jiraIdentifier)
-  if (raw.number === 0 && (!identifier || (provider !== 'linear' && provider !== 'jira'))) {
+  if (
+    raw.number === 0 &&
+    (!identifier || (provider !== 'linear' && provider !== 'jira' && provider !== 'gitee'))
+  ) {
     return null
   }
   if (raw.url !== undefined) {
@@ -297,6 +301,7 @@ export function toWorkspaceLinkedItem(
   }
   return normalizeWorkspaceLinkedItem({
     ...item,
+    identifier: item.identifier,
     linearIdentifier:
       item.linearIdentifier ?? (item.provider === 'linear' ? item.identifier : undefined),
     jiraIdentifier: item.jiraIdentifier ?? (item.provider === 'jira' ? item.identifier : undefined)

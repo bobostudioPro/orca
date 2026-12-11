@@ -61,7 +61,7 @@ type RepoBackedTaskSourceSummaryArgs = {
 export function getTaskSourceContextSummary(
   args:
     | ({
-        provider: Extract<TaskProvider, 'github' | 'gitlab' | 'gitea' | 'cnb'>
+        provider: Extract<TaskProvider, 'github' | 'gitlab' | 'gitea' | 'gitee' | 'cnb'>
       } & RepoBackedTaskSourceSummaryArgs)
     | {
         provider: Extract<TaskProvider, 'linear' | 'jira'>
@@ -78,6 +78,7 @@ export function getTaskSourceContextSummary(
     case 'github':
     case 'gitlab':
     case 'gitea':
+    case 'gitee':
     case 'cnb':
       return getRepoBackedTaskSourceSummary(args, t)
     case 'linear':
@@ -240,6 +241,7 @@ function getProviderIdentityLabel(
         ? `${identity.namespace}/${identity.project}`
         : (identity.projectId ?? null)
     case 'gitea':
+    case 'gitee':
     case 'cnb':
       return identity.owner && identity.repo
         ? `${identity.owner}/${identity.repo}`

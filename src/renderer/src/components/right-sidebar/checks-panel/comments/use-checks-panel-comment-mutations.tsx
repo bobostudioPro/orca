@@ -47,6 +47,7 @@ type ChecksPanelCommentMutationsInput = Pick<
   Pick<
     ChecksPanelContextState,
     | 'activeGiteaReview'
+    | 'activeGiteeReview'
     | 'activeCnbReview'
     | 'hostedReviewCacheKey'
     | 'pr'
@@ -57,6 +58,7 @@ type ChecksPanelCommentMutationsInput = Pick<
 export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutationsInput) {
   const {
     activeGiteaReview,
+    activeGiteeReview,
     activeCnbReview,
     activeWorktree,
     addPRConversationComment,
@@ -81,7 +83,7 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
   )
   const handleAddPRComment = useCallback(
     async (body: string) => {
-      const workItemReview = activeGiteaReview ?? activeCnbReview
+      const workItemReview = activeGiteaReview ?? activeGiteeReview ?? activeCnbReview
       if (workItemReview && repo) {
         const { result, requestKey } = await addWorkItemPanelComment({
           provider: workItemReview.provider,
@@ -132,6 +134,7 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
       activeWorktree,
       addPRConversationComment,
       activeGiteaReview,
+      activeGiteeReview,
       activeCnbReview,
       branch,
       commentsDisabledReason,
@@ -287,7 +290,7 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
   const handleReplyToComment = useCallback(
     async (comment: PRComment, body: string, options: { notifyOnFailure?: boolean } = {}) => {
       const notifyOnFailure = options.notifyOnFailure !== false
-      const workItemReview = activeGiteaReview ?? activeCnbReview
+      const workItemReview = activeGiteaReview ?? activeGiteeReview ?? activeCnbReview
       if (workItemReview && repo) {
         const { result, requestKey } = await replyWorkItemPanelComment({
           provider: workItemReview.provider,
@@ -371,6 +374,7 @@ export function useChecksPanelCommentMutations(model: ChecksPanelCommentMutation
     [
       activeWorktree,
       activeGiteaReview,
+      activeGiteeReview,
       activeCnbReview,
       addPRConversationComment,
       addPRReviewCommentReply,

@@ -37,6 +37,8 @@ function reviewLinkForProvider(
       return { linkedReviewNumber: input.linkedAzureDevOpsPR ?? null }
     case 'gitea':
       return { linkedReviewNumber: input.linkedGiteaPR ?? null }
+    case 'gitee':
+      return { linkedReviewNumber: input.linkedGiteePR ?? null }
     case 'cnb':
       return { linkedReviewNumber: input.linkedCnbPR ?? null }
   }
@@ -60,6 +62,7 @@ export async function readHostedReviewForBranch(
     linkedBitbucketPR?: number | null
     linkedAzureDevOpsPR?: number | null
     linkedGiteaPR?: number | null
+    linkedGiteePR?: number | null
     linkedCnbPR?: number | null
     currentHeadOid?: string | null
     /** Selected-worktree surfaces earn per-minute pacing (#11532). */
@@ -79,6 +82,7 @@ export async function readHostedReviewForBranch(
     input.linkedBitbucketPR == null &&
     input.linkedAzureDevOpsPR == null &&
     input.linkedGiteaPR == null &&
+    input.linkedGiteePR == null &&
     input.linkedCnbPR == null
   ) {
     return cachedHostedReviewOutcome(null)

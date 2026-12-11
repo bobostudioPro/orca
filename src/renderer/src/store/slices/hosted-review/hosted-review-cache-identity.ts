@@ -13,6 +13,7 @@ export type LinkedReviewHints = {
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
   linkedGiteaPR?: number | null
+  linkedGiteePR?: number | null
   linkedCnbPR?: number | null
 }
 
@@ -58,6 +59,7 @@ export function linkedReviewHintKey(options?: LinkedReviewHints): string {
     ['bitbucket', options?.linkedBitbucketPR ?? null],
     ['azure-devops', options?.linkedAzureDevOpsPR ?? null],
     ['gitea', options?.linkedGiteaPR ?? null],
+    ['gitee', options?.linkedGiteePR ?? null],
     ['cnb', options?.linkedCnbPR ?? null]
   ] as const
   return hints

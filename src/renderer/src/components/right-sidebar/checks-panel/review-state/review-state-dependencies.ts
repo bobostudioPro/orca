@@ -10,6 +10,7 @@ export type ChecksPanelReviewStateInput = Pick<
   | 'linkedAzureDevOpsPR'
   | 'linkedBitbucketPR'
   | 'linkedGiteaPR'
+  | 'linkedGiteePR'
   | 'linkedCnbPR'
   | 'linkedGitLabMR'
   | 'linkedPR'
