@@ -138,7 +138,7 @@ async function loadSecret(options: { force?: boolean }): Promise<GiteaStoredSecr
     return null
   }
   try {
-    const token = readStoredCredentialToken('Gitea', await readFile(path))
+    const token = await readStoredCredentialToken('Gitea', await readFile(path))
     if (!token) {
       return null
     }

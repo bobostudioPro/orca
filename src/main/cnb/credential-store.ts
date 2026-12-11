@@ -131,7 +131,7 @@ async function loadSecret(options: { force?: boolean }): Promise<CnbStoredSecret
     return null
   }
   try {
-    const token = readStoredCredentialToken('CNB', await readFile(path))
+    const token = await readStoredCredentialToken('CNB', await readFile(path))
     if (!token) {
       return null
     }

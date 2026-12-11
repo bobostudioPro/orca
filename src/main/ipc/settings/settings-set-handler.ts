@@ -25,6 +25,7 @@ import {
 import { resolveAiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { normalizeGiteaApiBaseUrlSetting } from '../../../shared/source-control/gitea-settings'
 import { normalizeCnbApiBaseUrlSetting } from '../../../shared/source-control/cnb-settings'
+import { normalizeDefaultWorktreeHostId } from '../../../shared/execution-host/default-worktree-host'
 import { applySettingsUpdateSideEffects } from './settings-update-side-effects'
 
 export async function handleSettingsSet(
@@ -113,6 +114,9 @@ export async function handleSettingsSet(
   }
   if ('cnbApiBaseUrl' in args) {
     sanitizedArgs.cnbApiBaseUrl = normalizeCnbApiBaseUrlSetting(args.cnbApiBaseUrl)
+  }
+  if ('defaultWorktreeHostId' in args) {
+    sanitizedArgs.defaultWorktreeHostId = normalizeDefaultWorktreeHostId(args.defaultWorktreeHostId)
   }
   if ('mobilePairingCustomAddress' in args) {
     sanitizedArgs.mobilePairingCustomAddress = normalizeMobilePairingCustomAddress(

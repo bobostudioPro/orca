@@ -9,6 +9,7 @@ vi.mock('electron', () => ({
   ipcMain: { handle: vi.fn(), removeHandler: vi.fn() }
 }))
 vi.mock('../app', () => ({ registerAppHandlers: vi.fn() }))
+vi.mock('../bun-aot-runtime', () => ({ registerBunAotRuntimeHandlers: vi.fn() }))
 vi.mock('../wsl/wsl-host-service-availability', () => ({
   canCreateWslHostService: vi.fn(() => false)
 }))
@@ -88,6 +89,9 @@ vi.mock('../../updater/lifecycle/updater-ipc-handlers', () => ({
 }))
 vi.mock('../../window/clipboard/lazy-clipboard-ipc-handlers', () => ({
   registerLazyClipboardHandlers: vi.fn()
+}))
+vi.mock('../../window/capture/lazy-native-chat-frame-capture', () => ({
+  registerLazyNativeChatFrameCaptureHandler: vi.fn()
 }))
 vi.mock('../../window/clipboard/clipboard-ipc-sender-trust', () => ({
   setTrustedClipboardRendererWebContentsId: vi.fn()
