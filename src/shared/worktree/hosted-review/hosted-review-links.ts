@@ -6,6 +6,7 @@ export type HostedReviewLinkKey =
   | 'linkedBitbucketPR'
   | 'linkedAzureDevOpsPR'
   | 'linkedGiteaPR'
+  | 'linkedGiteePR'
   | 'linkedCnbPR'
 
 export const HOSTED_REVIEW_LINK_KEYS: readonly HostedReviewLinkKey[] = [
@@ -14,6 +15,7 @@ export const HOSTED_REVIEW_LINK_KEYS: readonly HostedReviewLinkKey[] = [
   'linkedBitbucketPR',
   'linkedAzureDevOpsPR',
   'linkedGiteaPR',
+  'linkedGiteePR',
   'linkedCnbPR'
 ]
 
@@ -23,6 +25,7 @@ export const CLEARED_HOSTED_REVIEW_SELECTION_UPDATES: Pick<WorktreeMeta, HostedR
   linkedBitbucketPR: null,
   linkedAzureDevOpsPR: null,
   linkedGiteaPR: null,
+  linkedGiteePR: null,
   linkedCnbPR: null
 }
 

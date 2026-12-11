@@ -68,9 +68,11 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
       ? 'gitlab'
       : modalData.reviewProvider === 'gitea'
         ? 'gitea'
-        : modalData.reviewProvider === 'cnb'
-          ? 'cnb'
-          : 'github'
+        : modalData.reviewProvider === 'gitee'
+          ? 'gitee'
+          : modalData.reviewProvider === 'cnb'
+            ? 'cnb'
+            : 'github'
   const { worktree, isFolderWorkspace } = useWorktreeMetaWorkspace({
     worktreeId,
     ownerRepoId,
@@ -266,9 +268,11 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
                   ? 'gitlab-mr'
                   : modalData.reviewProvider === 'gitea'
                     ? 'gitea-pr'
-                    : modalData.reviewProvider === 'cnb'
-                      ? 'cnb-pr'
-                      : 'github-pr'
+                    : modalData.reviewProvider === 'gitee'
+                      ? 'gitee-pr'
+                      : modalData.reviewProvider === 'cnb'
+                        ? 'cnb-pr'
+                        : 'github-pr'
                 : 'github-issue'
             }
             disabled={saving}

@@ -15,6 +15,7 @@ export type HostedReviewProvider =
   | 'bitbucket'
   | 'azure-devops'
   | 'gitea'
+  | 'gitee'
   | 'cnb'
   | 'unsupported'
 
@@ -73,6 +74,7 @@ export type HostedReviewForBranchArgs = {
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
   linkedGiteaPR?: number | null
+  linkedGiteePR?: number | null
   linkedCnbPR?: number | null
   // The worktree's checked-out HEAD oid (GitHub merged-at-head visibility).
   currentHeadOid?: string | null
@@ -263,6 +265,7 @@ export type HostedReviewCreationEligibilityArgs = {
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
   linkedGiteaPR?: number | null
+  linkedGiteePR?: number | null
   /** Worktree HEAD; a merged review whose head differs is not the branch's review. */
   currentHeadOid?: string | null
   /** The user's Create PR: it may start the repo's stopped WSL distro (E9). */

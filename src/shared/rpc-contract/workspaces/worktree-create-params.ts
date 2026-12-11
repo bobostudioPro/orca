@@ -65,6 +65,7 @@ export const WorktreeCreate = lazyZodSchema(() =>
       linkedBitbucketPR: TriStateLinkedIssue,
       linkedAzureDevOpsPR: TriStateLinkedIssue,
       linkedGiteaPR: TriStateLinkedIssue,
+      linkedGiteePR: TriStateLinkedIssue,
       linkedWorkItem: WorkspaceLinkedItemSchema.nullable().optional(),
       linkedItems: WorkspaceAttachmentsSchema.optional(),
       linkedTaskSourceContext: TaskSourceContextSchema.nullable().optional(),

@@ -6,6 +6,7 @@ export type HostedReviewCreationProvider =
   | 'bitbucket'
   | 'azure-devops'
   | 'gitea'
+  | 'gitee'
   | 'cnb'
 
 // Accept arbitrary wire strings so newer hosts’ unknown provider tokens fail the creation gate safely.
@@ -18,6 +19,7 @@ export function supportsHostedReviewCreation(
     provider === 'bitbucket' ||
     provider === 'azure-devops' ||
     provider === 'gitea' ||
+    provider === 'gitee' ||
     provider === 'cnb'
   )
 }

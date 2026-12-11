@@ -54,6 +54,8 @@ function getProviderLabel(provider: TaskSourceContext['provider']): string {
       return 'GitLab'
     case 'gitea':
       return 'Gitea / Forgejo'
+    case 'gitee':
+      return 'Gitee'
     case 'cnb':
       return 'CNB'
     case 'linear':

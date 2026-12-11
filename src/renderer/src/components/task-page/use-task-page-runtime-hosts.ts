@@ -59,6 +59,7 @@ export function useTaskPageRuntimeHosts(model: TaskPageRepoSelectionModel) {
       taskSource === 'github' ||
       taskSource === 'gitlab' ||
       taskSource === 'gitea' ||
+      taskSource === 'gitee' ||
       taskSource === 'cnb'
         ? selectedRepos
             .map((repo) => getTaskPageRepoSourceContext(repo, taskSource))
@@ -100,6 +101,7 @@ export function useTaskPageRuntimeHosts(model: TaskPageRepoSelectionModel) {
       taskSource !== 'github' &&
       taskSource !== 'gitlab' &&
       taskSource !== 'gitea' &&
+      taskSource !== 'gitee' &&
       taskSource !== 'cnb'
     ) {
       return []

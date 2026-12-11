@@ -14,6 +14,7 @@ import type {
 } from '../../../../shared/gitlab/gitlab-types'
 import type { GiteaWorkItem } from '../../../../shared/gitea/gitea-types'
 import { useTaskPageCnbState } from './cnb/use-task-page-cnb-state'
+import { useTaskPageGiteeState } from './gitee/use-task-page-gitee-state'
 import { getRepoBackedTaskEmptyState } from './task-page-empty-state'
 import { isGitLabIssueFilter, isGitLabMRFilter } from './task-page-source-context'
 export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel) {
@@ -138,6 +139,7 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     })
   }, [giteaItems, giteaSearchQuery, giteaView])
   const cnbState = useTaskPageCnbState(selectedRepos)
+  const giteeState = useTaskPageGiteeState(selectedRepos)
 
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every added field is assigned below before the model is returned.
   const nextModel = model as typeof model & {
@@ -196,7 +198,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     gitlabFilterIsValid: typeof gitlabFilterIsValid
     activeGitlabFilter: typeof activeGitlabFilter
     displayedGitLabItems: typeof displayedGitLabItems
-  } & ReturnType<typeof useTaskPageCnbState>
+  } & ReturnType<typeof useTaskPageCnbState> &
+    ReturnType<typeof useTaskPageGiteeState>
   nextModel.taskSourceManuallyChangedRef = taskSourceManuallyChangedRef
   nextModel.lastPageTaskSourceRef = lastPageTaskSourceRef
   nextModel.taskResumeAppliedRef = taskResumeAppliedRef
@@ -255,6 +258,7 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     displayedGiteaItems
   })
   Object.assign(nextModel, cnbState)
+  Object.assign(nextModel, giteeState)
   return nextModel
 }
 export type TaskPageProviderStateModel = ReturnType<typeof useTaskPageProviderState>

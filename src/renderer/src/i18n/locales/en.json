@@ -2713,6 +2713,9 @@
         "remoteHostUnsupported": "Update Orca on this host or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> to configure the Gitea server URL.",
         "loadFailed": "Could not load the saved Gitea server URL for this host.",
         "retryLoad": "Retry"
+      },
+      "gitee": {
+        "configureTokenMessage": "Public repositories are detected from their git remote. Set <tokenEnv>{{tokenEnv}}</tokenEnv> for private repositories and write actions."
       }
     },
     "deleteAccount": {
@@ -5517,7 +5520,43 @@
         "startWorkspaceFromPr": "Start workspace from PR {{number}}",
         "openInGitea": "Open in Gitea / Forgejo",
         "giteaLoadFailed": "Could not load Gitea / Forgejo work items. Refresh to try again.",
-        "giteaOpenFilter": "Open"
+        "giteaOpenFilter": "Open",
+        "giteeRefresh": "Refresh Gitee work items",
+        "giteeSourceLabel": "Gitee",
+        "giteeChecksColumn": "Checks",
+        "giteeMergeColumn": "Merge",
+        "giteeReviewersColumn": "Reviewers",
+        "giteeLabelsColumn": "Labels",
+        "giteePrType": "PR",
+        "giteeIssueType": "Issue",
+        "giteeSearchPlaceholder": "Filter by title or #",
+        "giteeSearchLabel": "Filter Gitee work items",
+        "giteeSearchEmpty": "No work items match this filter.",
+        "giteeRowActions": "Work item actions",
+        "giteeMerge": "Merge",
+        "giteeSquash": "Squash",
+        "giteeRebase": "Rebase",
+        "giteeMergeTitle": "{{method}} pull request #{{number}}?",
+        "giteeMergeDescription": "This merges the pull request on Gitee.",
+        "giteeMergeFailed": "Failed to merge pull request",
+        "giteeMerged": "Merged pull request #{{number}}",
+        "giteeClose": "Close",
+        "giteeReopen": "Reopen",
+        "giteeCloseTitle": "Close #{{number}}?",
+        "giteeReopenTitle": "Reopen #{{number}}?",
+        "giteeStateDescription": "This updates the work item on Gitee.",
+        "giteeStateFailed": "Failed to update the work item",
+        "giteeClosed": "Closed #{{number}}",
+        "giteeReopened": "Reopened #{{number}}",
+        "giteeComment": "Comment",
+        "giteeCommentTitle": "Comment on #{{number}}",
+        "giteeCommentDescription": "Posted on Gitee.",
+        "giteeCommentBody": "Comment",
+        "giteeCommentFailed": "Failed to add comment",
+        "giteeCommentAdded": "Comment added",
+        "giteeCancel": "Cancel",
+        "openInGitee": "Open on Gitee",
+        "giteeLoadFailed": "Could not load Gitee work items. Refresh to try again."
       },
       "Terminal": {
         "73768427cf": "Close",
@@ -11723,7 +11762,10 @@
           "30255b39dc": "Task providers",
           "giteaLabel": "Gitea / Forgejo",
           "giteaDescription": "Browse Gitea / Forgejo pull requests and issues and start workspaces from them.",
-          "giteaConnectDescription": "Connect your Gitea / Forgejo server and API token under Integrations so Orca can load pull requests and issues."
+          "giteaConnectDescription": "Connect your Gitea / Forgejo server and API token under Integrations so Orca can load pull requests and issues.",
+          "giteeLabel": "Gitee",
+          "giteeDescription": "Browse Gitee pull requests and issues and start workspaces from them.",
+          "giteeConnectDescription": "Connect Gitee with a personal access token under Integrations so Orca can load pull requests and issues."
         },
         "TerminalAppearanceSection": {
           "db632cb50e": "Opacity applied to panes that are not currently active.",
@@ -13062,7 +13104,10 @@
             "cd74b2f587": "GitLab integration",
             "d905b3ecee": "Linear integration",
             "b3efe7ab71": "Azure DevOps integration",
-            "forgejo": "forgejo"
+            "forgejo": "forgejo",
+            "giteeTitle": "Gitee integration",
+            "giteeDescription": "Gitee pull requests, issues and commit checks via a personal access token.",
+            "gitee": "gitee"
           }
         },
         "jira": {
@@ -13556,7 +13601,8 @@
             "connect": "connect",
             "12d2fdff3c": "Task providers",
             "gitea": "gitea",
-            "forgejo": "forgejo"
+            "forgejo": "forgejo",
+            "gitee": "gitee"
           }
         },
         "terminal": {
@@ -16317,6 +16363,36 @@
               "connect": "Connect",
               "disconnect": "Disconnect Gitea / Forgejo",
               "fallbackName": "Gitea / Forgejo"
+            }
+          }
+        },
+        "gitee": {
+          "credentials": {
+            "dialog": {
+              "invalidInput": "Enter a Gitee access token.",
+              "rejected": "Gitee rejected this token. Check its repository permissions and try again.",
+              "unreachable": "Could not reach gitee.com. Check your network and try again.",
+              "connectFailed": "Connection failed",
+              "title": "Connect Gitee",
+              "environmentManagedLine": "Set by ORCA_GITEE_TOKEN. Unset it to save a token here.",
+              "savedOnSelectedServer": "Sent to the selected server and stored there, encrypted when it supports it.",
+              "accessToken": "Access token",
+              "createToken": "Create one",
+              "accessTokenPlaceholder": "Gitee personal access token",
+              "tokenNeeds": "Needs read access to pull requests and issues; write access enables comments, merges and state changes.",
+              "close": "Close",
+              "cancel": "Cancel",
+              "verifyingEllipsis": "Verifying…",
+              "connect": "Connect"
+            }
+          },
+          "integration": {
+            "card": {
+              "disconnectFailed": "Could not remove the saved Gitee credential.",
+              "edit": "Edit credentials",
+              "connect": "Connect",
+              "disconnect": "Disconnect Gitee",
+              "fallbackName": "Gitee"
             }
           }
         },

@@ -81,6 +81,18 @@ const PROVIDER_META: Record<
     },
     Icon: ({ className }) => <GitPullRequestArrow className={className} />
   },
+  gitee: {
+    get label() {
+      return translate('auto.components.settings.TasksPane.giteeLabel', 'Gitee')
+    },
+    get description() {
+      return translate(
+        'auto.components.settings.TasksPane.giteeDescription',
+        'Browse Gitee pull requests and issues and start workspaces from them.'
+      )
+    },
+    Icon: ({ className }) => <GitPullRequestArrow className={className} />
+  },
   cnb: {
     get label() {
       return translate('auto.components.settings.TasksPane.cnbLabel', 'CNB')
@@ -256,12 +268,17 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
                           'auto.components.settings.TasksPane.giteaConnectDescription',
                           'Connect your Gitea / Forgejo server and API token under Integrations so Orca can load pull requests and issues.'
                         )
-                      : provider === 'cnb'
+                      : provider === 'gitee'
                         ? t(
-                            'auto.components.settings.TasksPane.cnbConnectDescription',
-                            'Connect CNB (cnb.cool) with an access token under Integrations so Orca can load pull requests and issues.'
+                            'auto.components.settings.TasksPane.giteeConnectDescription',
+                            'Connect Gitee with a personal access token under Integrations so Orca can load pull requests and issues.'
                           )
-                        : undefined
+                        : provider === 'cnb'
+                          ? t(
+                              'auto.components.settings.TasksPane.cnbConnectDescription',
+                              'Connect CNB (cnb.cool) with an access token under Integrations so Orca can load pull requests and issues.'
+                            )
+                          : undefined
                   }
                   visible={visible}
                   canHide={canHide}

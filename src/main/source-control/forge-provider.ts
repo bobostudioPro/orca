@@ -18,6 +18,7 @@ import {
 } from './forge-review-mappers'
 import { hostedReviewSshConnectionId } from './hosted-review-execution-host'
 import { cnbForgeProvider } from '../cnb/cnb-forge-provider'
+import { giteeForgeProvider } from '../gitee/gitee-forge-provider'
 import {
   hasHostedReviewLocalGitOptions,
   getHostedReviewLocalGitOptions,
@@ -298,6 +299,7 @@ const giteaForgeProvider = {
 export const FORGE_PROVIDERS = [
   gitLabForgeProvider,
   cnbForgeProvider,
+  giteeForgeProvider,
   gitHubForgeProvider,
   bitbucketForgeProvider,
   azureDevOpsForgeProvider,

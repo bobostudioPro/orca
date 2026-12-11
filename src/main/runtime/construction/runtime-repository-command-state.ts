@@ -24,6 +24,8 @@ import {
 } from '../integrations/gitlab/lazy-runtime-gitlab-commands'
 import { LazyRuntimeGiteaCommands } from '../integrations/gitea/lazy-runtime-gitea-commands'
 import type { RuntimeGiteaCommands } from '../integrations/gitea/runtime-gitea-commands'
+import { LazyRuntimeGiteeCommands } from '../integrations/gitee/lazy-runtime-gitee-commands'
+import type { RuntimeGiteeCommands } from '../integrations/gitee/runtime-gitee-commands'
 import { recordGitLabProjectRecent } from '../../gitlab/projects/gitlab-project-recents'
 import {
   LazyRuntimeGitHubIssueCommentCommands,
@@ -243,6 +245,14 @@ export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithF
     RuntimeGiteaCommands,
     Exclude<keyof RuntimeGiteaCommands, 'constructor'>
   > = new LazyRuntimeGiteaCommands({
+    resolveRepo: (selector) => this.resolveRepoSelector(selector),
+    getLocalGitArgs: (repo) => this.getLocalGitExecutionOptionArgs(repo)
+  })
+
+  readonly giteeCommands: Pick<
+    RuntimeGiteeCommands,
+    Exclude<keyof RuntimeGiteeCommands, 'constructor'>
+  > = new LazyRuntimeGiteeCommands({
     resolveRepo: (selector) => this.resolveRepoSelector(selector),
     getLocalGitArgs: (repo) => this.getLocalGitExecutionOptionArgs(repo)
   })

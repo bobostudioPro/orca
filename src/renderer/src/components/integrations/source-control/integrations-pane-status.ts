@@ -5,7 +5,14 @@ export type GlabStatus = GhStatus
 export type BitbucketStatus = 'checking' | 'connected' | 'not-configured' | 'not-authenticated'
 export type AzureDevOpsStatus = 'checking' | 'configured' | 'not-configured' | 'not-authenticated'
 export type GiteaStatus = 'checking' | 'configured' | 'not-configured' | 'not-authenticated'
-export type PreflightRefreshProvider = 'gh' | 'glab' | 'bitbucket' | 'azureDevOps' | 'gitea' | 'cnb'
+export type PreflightRefreshProvider =
+  | 'gh'
+  | 'glab'
+  | 'bitbucket'
+  | 'azureDevOps'
+  | 'gitea'
+  | 'gitee'
+  | 'cnb'
 
 export type PreflightIntegrationStatuses = {
   ghStatus: GhStatus
@@ -20,6 +27,9 @@ export type PreflightIntegrationStatuses = {
   giteaBaseUrl: string | null
   giteaBaseUrlFromEnv: boolean
   giteaTokenConfigured: boolean
+  giteeStatus: GiteaStatus
+  giteeAccount: string | null
+  giteeTokenConfigured: boolean
   cnbStatus: GiteaStatus
   cnbAccount: string | null
   cnbBaseUrl: string | null
@@ -116,6 +126,9 @@ export function getPreflightIntegrationStatuses(
       giteaBaseUrl: null,
       giteaBaseUrlFromEnv: false,
       giteaTokenConfigured: false,
+      giteeStatus: 'checking',
+      giteeAccount: null,
+      giteeTokenConfigured: false,
       cnbStatus: 'checking',
       cnbAccount: null,
       cnbBaseUrl: null,
@@ -127,6 +140,7 @@ export function getPreflightIntegrationStatuses(
   const bitbucket = preflightStatus.bitbucket
   const azureDevOps = preflightStatus.azureDevOps
   const gitea = preflightStatus.gitea
+  const gitee = preflightStatus.gitee
   const cnb = preflightStatus.cnb
   return {
     ghStatus: maybeChecking('gh', refreshingProviders, ghStatusFromPreflight(preflightStatus.gh)),
@@ -153,6 +167,9 @@ export function getPreflightIntegrationStatuses(
     giteaBaseUrl: gitea?.baseUrl ?? null,
     giteaBaseUrlFromEnv: gitea?.baseUrlFromEnv === true,
     giteaTokenConfigured: gitea?.tokenConfigured ?? false,
+    giteeStatus: maybeChecking('gitee', refreshingProviders, giteaStatusFromPreflight(gitee)),
+    giteeAccount: gitee?.account ?? null,
+    giteeTokenConfigured: gitee?.tokenConfigured ?? false,
     cnbStatus: maybeChecking('cnb', refreshingProviders, giteaStatusFromPreflight(cnb)),
     cnbAccount: cnb?.account ?? null,
     cnbBaseUrl: cnb?.baseUrl ?? null,

@@ -4,6 +4,7 @@ export type IntegrationCredentialService =
   | 'Bitbucket'
   | 'Google'
   | 'Gitea'
+  | 'Gitee'
   | 'CNB'
   | 'Telegram'
   | 'Lark'
@@ -21,6 +22,7 @@ export function isIntegrationCredentialDecryptionError(error: unknown): boolean 
     message.includes(credentialDecryptionMessage('Bitbucket')) ||
     message.includes(credentialDecryptionMessage('Google')) ||
     message.includes(credentialDecryptionMessage('Gitea')) ||
+    message.includes(credentialDecryptionMessage('Gitee')) ||
     message.includes(credentialDecryptionMessage('CNB')) ||
     message.includes(credentialDecryptionMessage('Telegram')) ||
     message.includes(credentialDecryptionMessage('Lark'))

@@ -67,6 +67,7 @@ export function buildWorktreeChecksReviewIndex({
       linkedBitbucketPR: worktree.linkedBitbucketPR ?? null,
       linkedAzureDevOpsPR: worktree.linkedAzureDevOpsPR ?? null,
       linkedGiteaPR: worktree.linkedGiteaPR ?? null,
+      linkedGiteePR: worktree.linkedGiteePR ?? null,
       linkedCnbPR: worktree.linkedCnbPR ?? null
     })
     if (review) {

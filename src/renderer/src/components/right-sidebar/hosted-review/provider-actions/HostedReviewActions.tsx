@@ -25,6 +25,7 @@ import { runWorktreeDelete } from '../../../sidebar/workspace-actions/deletion/d
 import { getDeleteStateForWorktreeHost } from '../../../sidebar/workspace-actions/deletion/worktree-delete-state-host-match'
 import { presentGitLabMRMergeState } from './gitlab-mr-merge-state'
 import { presentGiteaPRMergeState } from './gitea-pr-merge-state'
+import { presentGiteePRMergeState } from './gitee-pr-merge-state'
 import { presentCnbPRMergeState } from './cnb-pr-merge-state'
 import {
   ClosedReviewActions,
@@ -66,6 +67,7 @@ export default function HostedReviewActions({
   )
   const isGitLab = review.provider === 'gitlab'
   const isGitea = review.provider === 'gitea'
+  const isGitee = review.provider === 'gitee'
   const isCnb = review.provider === 'cnb'
   const { shortLabel, reviewLabel } = localizedHostedReviewCopy(
     resolveSupportedHostedReviewCopyProvider(review.provider),
@@ -99,6 +101,9 @@ export default function HostedReviewActions({
     }
     if (isGitea) {
       return { ...presentGiteaPRMergeState(review, t), autoMergeAction: null }
+    }
+    if (isGitee) {
+      return { ...presentGiteePRMergeState(review, t), autoMergeAction: null }
     }
     if (isCnb) {
       return { ...presentCnbPRMergeState(review, t), autoMergeAction: null }
@@ -148,6 +153,7 @@ export default function HostedReviewActions({
   }, [
     githubPR,
     isCnb,
+    isGitee,
     isGitLab,
     review,
     stackMergeLabel,
@@ -158,13 +164,13 @@ export default function HostedReviewActions({
   ])
   const mergeMethods = useMemo(
     () =>
-      isGitea || isCnb
+      isGitea || isGitee || isCnb
         ? {
             defaultMethod: 'merge' as const,
             methods: ['merge', 'squash', 'rebase'] as const
           }
         : resolveGitHubPRMergeMethods(isGitLab ? null : (githubPR?.mergeMethodSettings ?? null)),
-    [githubPR?.mergeMethodSettings, isGitLab, isGitea, isCnb]
+    [githubPR?.mergeMethodSettings, isGitLab, isGitea, isGitee, isCnb]
   )
   const {
     merging,
@@ -203,7 +209,10 @@ export default function HostedReviewActions({
 
   if (
     review.state === 'draft' &&
-    (review.provider === 'github' || review.provider === 'gitlab' || review.provider === 'gitea')
+    (review.provider === 'github' ||
+      review.provider === 'gitlab' ||
+      review.provider === 'gitea' ||
+      review.provider === 'gitee')
   ) {
     return (
       <DraftReviewActions

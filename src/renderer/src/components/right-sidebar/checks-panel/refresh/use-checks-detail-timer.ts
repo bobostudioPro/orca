@@ -20,6 +20,7 @@ export function useChecksDetailTimer({
   fetchChecks,
   fetchGitLabDetails,
   fetchGiteaDetails,
+  fetchGiteeDetails,
   fetchCnbDetails
 }: {
   model: ChecksPanelPollingInput
@@ -29,11 +30,13 @@ export function useChecksDetailTimer({
   fetchChecks: ChecksPanelPollingState['fetchChecks']
   fetchGitLabDetails: ChecksPanelPollingState['fetchGitLabDetails']
   fetchGiteaDetails: ChecksPanelPollingState['fetchGiteaDetails']
+  fetchGiteeDetails: ChecksPanelPollingState['fetchGiteeDetails']
   fetchCnbDetails: ChecksPanelPollingState['fetchCnbDetails']
 }): void {
   const {
     activeGitLabReview,
     activeGiteaReview,
+    activeGiteeReview,
     activeCnbReview,
     pr,
     prNumber,
@@ -47,9 +50,11 @@ export function useChecksDetailTimer({
   } = model
   const isGitLabReview = activeGitLabReview !== null
   const isGiteaReview = activeGiteaReview !== null
+  const isGiteeReview = activeGiteeReview !== null
   const isCnbReview = activeCnbReview !== null
-  const isHostedReview = isGitLabReview || isGiteaReview || isCnbReview
-  const activeReview = activeGitLabReview ?? activeGiteaReview ?? activeCnbReview
+  const isHostedReview = isGitLabReview || isGiteaReview || isGiteeReview || isCnbReview
+  const activeReview =
+    activeGitLabReview ?? activeGiteaReview ?? activeGiteeReview ?? activeCnbReview
   // A new identity always schedules this timer's wake read, which settles what it resets. GitHub
   // comments have their own read (review data), so only a hosted-review read owns comments here.
   const [readIdentity, setReadIdentity] = useState(requestIdentity)
@@ -160,13 +165,15 @@ export function useChecksDetailTimer({
               ? fetchGitLabDetails(shown ? {} : { background: true })
               : isGiteaReview
                 ? fetchGiteaDetails(shown ? {} : { background: true })
-                : isCnbReview
-                  ? fetchCnbDetails(shown ? {} : { background: true })
-                  : fetchChecks({
-                      force,
-                      ...(shown ? { wakeWslDistro: true } : {}),
-                      ...(background ? { background: true } : {})
-                    }),
+                : isGiteeReview
+                  ? fetchGiteeDetails(shown ? {} : { background: true })
+                  : isCnbReview
+                    ? fetchCnbDetails(shown ? {} : { background: true })
+                    : fetchChecks({
+                        force,
+                        ...(shown ? { wakeWslDistro: true } : {}),
+                        ...(background ? { background: true } : {})
+                      }),
           () => {
             if (inFlightRef.current?.token === token) {
               inFlightRef.current = null
@@ -235,10 +242,12 @@ export function useChecksDetailTimer({
     fetchChecks,
     fetchGitLabDetails,
     fetchGiteaDetails,
+    fetchGiteeDetails,
     fetchCnbDetails,
     isPanelVisible,
     isGitLabReview,
     isGiteaReview,
+    isGiteeReview,
     isCnbReview,
     isHostedReview,
     activeReview,

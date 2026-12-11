@@ -10,6 +10,7 @@ export const WORKSPACE_ATTACHMENT_NUMBER_SLOTS = [
   ['linkedBitbucketPR', 'bitbucket', 'pr'],
   ['linkedAzureDevOpsPR', 'azure-devops', 'pr'],
   ['linkedGiteaPR', 'gitea', 'pr'],
+  ['linkedGiteePR', 'gitee', 'pr'],
   ['linkedCnbPR', 'cnb', 'pr']
 ] as const
 

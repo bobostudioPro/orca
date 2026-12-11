@@ -69,11 +69,13 @@ export function deriveWorktreeCardPrDisplay(
   const linkedBitbucketPR = worktree.linkedBitbucketPR ?? null
   const linkedAzureDevOpsPR = worktree.linkedAzureDevOpsPR ?? null
   const linkedGiteaPR = worktree.linkedGiteaPR ?? null
+  const linkedGiteePR = worktree.linkedGiteePR ?? null
   const hasNonGitHubLinkedReview =
     linkedGitLabMR !== null ||
     linkedBitbucketPR !== null ||
     linkedAzureDevOpsPR !== null ||
-    linkedGiteaPR !== null
+    linkedGiteaPR !== null ||
+    linkedGiteePR !== null
   const hasLinkedReview = linkedGitHubPR !== null || hasNonGitHubLinkedReview
   // Why: a newer hosted-review miss trusts the merged-PR cache only when the stored head proves it still describes the current commit.
   const cachedBranchPR = prCacheEntry?.data
@@ -144,7 +146,8 @@ export function deriveWorktreeCardPrDisplay(
           ? ''
           : hostedReviewEntry?.linkedReviewHintKey,
       branchLookupGitHubPRNumber,
-      suppressedGitHubPR: worktree.suppressedGitHubPR ?? null
+      suppressedGitHubPR: worktree.suppressedGitHubPR ?? null,
+      linkedGiteePR
     },
     t
   )

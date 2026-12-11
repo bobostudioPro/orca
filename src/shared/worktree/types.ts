@@ -22,7 +22,16 @@ export type WorkspaceAttachmentOrigin = {
 }
 
 export type WorkspaceAttachment = {
-  provider: 'github' | 'gitlab' | 'linear' | 'jira' | 'bitbucket' | 'azure-devops' | 'gitea' | 'cnb'
+  provider:
+    | 'github'
+    | 'gitlab'
+    | 'linear'
+    | 'jira'
+    | 'bitbucket'
+    | 'azure-devops'
+    | 'gitea'
+    | 'gitee'
+    | 'cnb'
   type: 'issue' | 'pr' | 'mr'
   number: number
   identifier?: string
@@ -38,9 +47,11 @@ export type WorkspaceAttachment = {
 }
 
 export type WorkspaceLinkedItem = {
-  provider: 'github' | 'gitlab' | 'gitea' | 'cnb' | 'linear' | 'jira'
+  provider: 'github' | 'gitlab' | 'gitea' | 'gitee' | 'cnb' | 'linear' | 'jira'
   type: 'issue' | 'pr' | 'mr'
   number: number
+  /** Provider identifier for items whose number is not numeric (Gitee issue codes). */
+  identifier?: string
   title: string
   url: string
   linearIdentifier?: string
@@ -127,6 +138,7 @@ export type Worktree = {
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
   linkedGiteaPR?: number | null
+  linkedGiteePR?: number | null
   linkedCnbPR?: number | null
   linkedWorkItem?: WorkspaceLinkedItem | null
   /** All attachments; singular fields select the active review/task for older readers. */

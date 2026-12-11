@@ -12,6 +12,7 @@ import type {
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
 import type { GiteaWorkItem } from '../../../../shared/gitea/gitea-types'
+import type { GiteeWorkItem } from '../../../../shared/gitee/gitee-types'
 import type { CnbWorkItem } from '../../../../shared/cnb/cnb-types'
 import type { JiraIssue } from '../../../../shared/jira/jira-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
@@ -86,6 +87,16 @@ export function getGiteaWorkItemWorkspaceSeed(item: GiteaWorkItem): string {
       type: item.type,
       provider: 'gitea',
       number: item.number,
+      title: item.title
+    })?.seedName ?? getLinkedWorkItemSuggestedName(item)
+  )
+}
+export function getGiteeWorkItemWorkspaceSeed(item: GiteeWorkItem): string {
+  return (
+    getLinkedWorkItemWorkspaceName({
+      type: item.type,
+      provider: 'gitee',
+      number: Number(item.number) || 0,
       title: item.title
     })?.seedName ?? getLinkedWorkItemSuggestedName(item)
   )

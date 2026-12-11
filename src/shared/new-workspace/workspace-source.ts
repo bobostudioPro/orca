@@ -34,6 +34,11 @@ export type GiteaWorkspaceSource = WorkspaceSourceLinkedItem & {
   type: 'issue' | 'pr'
 }
 
+export type GiteeWorkspaceSource = WorkspaceSourceLinkedItem & {
+  provider: 'gitee'
+  type: 'issue' | 'pr'
+}
+
 export type LinearWorkspaceSource = WorkspaceSourceLinkedItem & {
   provider: 'linear'
   type: 'issue'
@@ -55,6 +60,8 @@ export type WorkspaceSourceSelectionKind =
   | 'gitlab-issue'
   | 'gitea-pr'
   | 'gitea-issue'
+  | 'gitee-pr'
+  | 'gitee-issue'
   | 'cnb-pr'
   | 'cnb-issue'
   | 'branch'
@@ -95,7 +102,11 @@ export function getWorkspaceSourceProvider(item: WorkspaceSourceItemLike): Works
     return 'gitlab'
   }
   if (item.type === 'pr' && /\/pulls\/\d+/.test(item.url)) {
-    return item.url.includes('cnb.cool') ? 'cnb' : 'gitea'
+    return item.url.includes('gitee.com')
+      ? 'gitee'
+      : item.url.includes('cnb.cool')
+        ? 'cnb'
+        : 'gitea'
   }
   if (item.number === 0 && !item.url.includes('github.com')) {
     return 'linear'
@@ -131,6 +142,16 @@ export function buildGiteaWorkspaceSource(item: {
   repoId?: string
 }): GiteaWorkspaceSource {
   return { provider: 'gitea', ...item }
+}
+
+export function buildGiteeWorkspaceSource(item: {
+  type: 'issue' | 'pr'
+  number: number
+  title: string
+  url: string
+  repoId?: string
+}): GiteeWorkspaceSource {
+  return { provider: 'gitee', ...item }
 }
 
 export function getUsableLinearBranchName(
@@ -223,13 +244,17 @@ export function buildWorkspaceSourceSelection(args: {
             ? linkedWorkItem.type === 'pr'
               ? 'gitea-pr'
               : 'gitea-issue'
-            : provider === 'cnb'
+            : provider === 'gitee'
               ? linkedWorkItem.type === 'pr'
-                ? 'cnb-pr'
-                : 'cnb-issue'
-              : linkedWorkItem.type === 'pr'
-                ? 'github-pr'
-                : 'github-issue'
+                ? 'gitee-pr'
+                : 'gitee-issue'
+              : provider === 'cnb'
+                ? linkedWorkItem.type === 'pr'
+                  ? 'cnb-pr'
+                  : 'cnb-issue'
+                : linkedWorkItem.type === 'pr'
+                  ? 'github-pr'
+                  : 'github-issue'
   return {
     kind,
     label:

@@ -21,6 +21,10 @@ export function resolveExternalReferenceUrl(
       return identity.host && identity.owner && identity.repo
         ? `https://${identity.host}/${identity.owner}/${identity.repo}${identity.provider === 'cnb' ? '/-' : ''}/${item.type === 'pr' ? 'pulls' : 'issues'}/${item.number}`
         : undefined
+    case 'gitee':
+      return identity.owner && identity.repo
+        ? `https://gitee.com/${identity.owner}/${identity.repo}/${item.type === 'pr' ? 'pulls' : 'issues'}/${item.number}`
+        : undefined
     case 'jira':
       return identity.siteUrl && identifier
         ? `${identity.siteUrl.replace(/\/+$/, '')}/browse/${identifier}`

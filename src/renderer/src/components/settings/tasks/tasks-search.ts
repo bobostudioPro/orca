@@ -10,6 +10,7 @@ export const getTasksPaneSearchKeywords = createLocalizedCatalog(() => [
   ...translateSearchKeyword('auto.components.settings.tasks.search.11f001cdd4', 'gitlab'),
   ...translateSearchKeyword('auto.components.settings.tasks.search.gitea', 'gitea'),
   ...translateSearchKeyword('auto.components.settings.tasks.search.forgejo', 'forgejo'),
+  ...translateSearchKeyword('auto.components.settings.tasks.search.gitee', 'gitee'),
   ...translateSearchKeyword('auto.components.settings.tasks.search.412ec3c702', 'linear'),
   ...translateSearchKeyword('auto.components.settings.tasks.search.5430396e11', 'jira'),
   ...translateSearchKeyword('auto.components.settings.tasks.search.604d8e4089', 'atlassian'),

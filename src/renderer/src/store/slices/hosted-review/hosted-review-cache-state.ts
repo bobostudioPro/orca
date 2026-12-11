@@ -262,6 +262,7 @@ export function hostedReviewBranchLookupArgs(
     linkedBitbucketPR: options?.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: options?.linkedAzureDevOpsPR ?? null,
     linkedGiteaPR: options?.linkedGiteaPR ?? null,
+    linkedGiteePR: options?.linkedGiteePR ?? null,
     linkedCnbPR: options?.linkedCnbPR ?? null
   }
 }

@@ -23,6 +23,8 @@ export type GitLabTaskFilter = 'opened' | 'merged' | 'closed' | 'all'
 export type GitLabIssueFilter = 'opened' | 'assigned-to-me'
 export type GiteaTaskFilter = 'open' | 'closed' | 'all'
 export type GiteaTaskViewKind = 'prs' | 'issues'
+export type GiteeTaskFilter = GiteaTaskFilter
+export type GiteeTaskViewKind = GiteaTaskViewKind
 export type CnbTaskFilter = GiteaTaskFilter
 export type CnbTaskViewKind = GiteaTaskViewKind
 
@@ -144,6 +146,11 @@ export const getSourceOptions = createLocalizedCatalog((): SourceOption[] => [
     Icon: ({ className }) => <GitPullRequestArrow className={className} />
   },
   {
+    id: 'gitee',
+    label: translate('auto.components.TaskPage.giteeSourceLabel', 'Gitee'),
+    Icon: ({ className }) => <GitPullRequestArrow className={className} />
+  },
+  {
     id: 'cnb',
     label: translate('auto.components.TaskPage.cnbSourceLabel', 'CNB'),
     Icon: ({ className }) => <GitPullRequestArrow className={className} />
@@ -172,6 +179,8 @@ export const getGiteaFilters = createLocalizedCatalog(
 
 export const getCnbViewOptions = getGiteaViewOptions
 export const getCnbFilters = getGiteaFilters
+export const getGiteeViewOptions = getGiteaViewOptions
+export const getGiteeFilters = getGiteaFilters
 
 export const getJiraPresets = createLocalizedCatalog((): JiraPreset[] => [
   { id: 'assigned', label: translate('auto.components.TaskPage.1301d376f1', 'Assigned') },

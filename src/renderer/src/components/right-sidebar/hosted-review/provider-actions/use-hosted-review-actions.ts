@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Why: every provider's merge, ready and state actions share one optimistic/refresh state machine and error copy path. */
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useCallback, useState } from 'react'
@@ -23,6 +24,7 @@ import { getHostedReviewStateChangeCopy } from './hosted-review-state-change-cop
 import { buildGitHubPRStackMergeConfirmation } from './github-pr-stack-confirmation'
 import { useReadyHostedReviewAction } from './use-ready-hosted-review-action'
 import { mergeGiteaHostedReview, updateGiteaHostedReviewState } from './hosted-review-gitea-actions'
+import { mergeGiteeHostedReview, updateGiteeHostedReviewState } from './hosted-review-gitee-actions'
 import { mergeCnbHostedReview, updateCnbHostedReviewState } from './hosted-review-cnb-actions'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
@@ -85,6 +87,7 @@ export function useHostedReviewActions({
     repo,
     isGitLab: provider === 'gitlab',
     isGitea: provider === 'gitea',
+    isGitee: provider === 'gitee',
     shortLabel,
     reviewLabel,
     onRefreshReview,
@@ -125,15 +128,17 @@ export function useHostedReviewActions({
               })
             : provider === 'gitea'
               ? await mergeGiteaHostedReview({ repo, prNumber: review.number, method })
-              : provider === 'cnb'
-                ? await mergeCnbHostedReview({ repo, prNumber: review.number, method })
-                : await mergeGitHubHostedReview({
-                    repo,
-                    prNumber: review.number,
-                    method,
-                    prRepo: githubPR?.prRepo ?? null,
-                    expectedHeadSha: githubPR?.headSha ?? null
-                  })
+              : provider === 'gitee'
+                ? await mergeGiteeHostedReview({ repo, prNumber: review.number, method })
+                : provider === 'cnb'
+                  ? await mergeCnbHostedReview({ repo, prNumber: review.number, method })
+                  : await mergeGitHubHostedReview({
+                      repo,
+                      prNumber: review.number,
+                      method,
+                      prRepo: githubPR?.prRepo ?? null,
+                      expectedHeadSha: githubPR?.headSha ?? null
+                    })
         if (!result.ok) {
           setActionError(codeHostErrorText(result))
         }
@@ -237,14 +242,20 @@ export function useHostedReviewActions({
                 })
             : provider === 'gitea'
               ? await updateGiteaHostedReviewState({ repo, prNumber: review.number, nextState })
-              : provider === 'cnb'
-                ? await updateCnbHostedReviewState({ repo, prNumber: review.number, nextState })
-                : await updateGitHubHostedReviewState({
+              : provider === 'gitee'
+                ? await updateGiteeHostedReviewState({
                     repo,
-                    prNumber: review.number,
-                    prRepo: githubPR?.prRepo ?? null,
+                    workItemNumber: review.number,
                     nextState
                   })
+                : provider === 'cnb'
+                  ? await updateCnbHostedReviewState({ repo, prNumber: review.number, nextState })
+                  : await updateGitHubHostedReviewState({
+                      repo,
+                      prNumber: review.number,
+                      prRepo: githubPR?.prRepo ?? null,
+                      nextState
+                    })
         if (!result.ok) {
           const message = codeHostErrorText(result)
           setActionError(message)

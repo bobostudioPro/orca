@@ -47,6 +47,7 @@ export const ATTACHMENT_INPUT_KINDS = [
     label: () => translate('workspace.links.kind.azure_devops_pr', 'Azure DevOps PR')
   },
   { value: 'gitea-pr', label: () => translate('workspace.links.kind.gitea_pr', 'Gitea PR') },
+  { value: 'gitee-pr', label: () => translate('workspace.links.kind.gitee_pr', 'Gitee PR') },
   { value: 'cnb-pr', label: () => translate('workspace.links.kind.cnb_pr', 'CNB PR') }
 ] as const
 export type AttachmentInputKind = (typeof ATTACHMENT_INPUT_KINDS)[number]['value']
@@ -64,6 +65,7 @@ export function workspaceAttachmentProviderLabel(item: WorkspaceAttachment): str
     bitbucket: 'Bitbucket',
     'azure-devops': 'Azure DevOps',
     gitea: 'Gitea',
+    gitee: 'Gitee',
     cnb: 'CNB'
   }
   return labels[item.provider]
@@ -148,6 +150,7 @@ export function parseWorkspaceAttachmentInput(
     kind === 'bitbucket-pr' ||
     kind === 'azure-devops-pr' ||
     kind === 'gitea-pr' ||
+    kind === 'gitee-pr' ||
     kind === 'cnb-pr'
   ) {
     const provider =
@@ -155,9 +158,11 @@ export function parseWorkspaceAttachmentInput(
         ? 'bitbucket'
         : kind === 'gitea-pr'
           ? 'gitea'
-          : kind === 'cnb-pr'
-            ? 'cnb'
-            : 'azure-devops'
+          : kind === 'gitee-pr'
+            ? 'gitee'
+            : kind === 'cnb-pr'
+              ? 'cnb'
+              : 'azure-devops'
     return { provider, type: 'pr', number }
   }
   return { provider: 'github', type: kind === 'github-pr' ? 'pr' : 'issue', number }
@@ -190,9 +195,11 @@ export function getActiveWorkspaceReviewKey(worktree: Worktree | undefined): str
             ? worktree.linkedAzureDevOpsPR === item.number
             : item.provider === 'gitea'
               ? worktree.linkedGiteaPR === item.number
-              : item.provider === 'cnb'
-                ? worktree.linkedCnbPR === item.number
-                : false
+              : item.provider === 'gitee'
+                ? worktree.linkedGiteePR === item.number
+                : item.provider === 'cnb'
+                  ? worktree.linkedCnbPR === item.number
+                  : false
   )
   return active ? getWorkspaceAttachmentKey(active) : null
 }

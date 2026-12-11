@@ -39,6 +39,7 @@ import type { GithubPullRequestApi } from './api/github/github-pull-request-api'
 import type { GithubWorkItemApi } from './api/github/github-work-item-api'
 import type { GitLabApi } from './api/gitlab/gitlab-api'
 import type { GiteaApi } from './api/gitea/gitea'
+import type { GiteeApi } from './api/gitee/gitee'
 import type { CnbApi } from './api/cnb/cnb'
 import type { BitbucketApi, HostedReviewApi } from './api/hosted-review/hosted-review-api'
 import type { JiraApi } from './api/work-items/jira-api'
@@ -128,6 +129,7 @@ export type PreloadApi = {
   hostedReview: HostedReviewApi
   gl: GitLabApi
   gitea: GiteaApi
+  gitee: GiteeApi
   cnb: CnbApi
   bitbucket: BitbucketApi
   linear: LinearApi

@@ -15,6 +15,7 @@ export type ChecksPanelReviewSelectionInput = {
   linkedBitbucketPR: number | null
   linkedAzureDevOpsPR: number | null
   linkedGiteaPR: number | null
+  linkedGiteePR: number | null
   linkedCnbPR: number | null
 }
 
@@ -27,6 +28,7 @@ export function selectChecksPanelReview({
   linkedBitbucketPR,
   linkedAzureDevOpsPR,
   linkedGiteaPR,
+  linkedGiteePR,
   linkedCnbPR
 }: ChecksPanelReviewSelectionInput): ChecksPanelReview | null {
   const gitLabHostedReview = hostedReview?.provider === 'gitlab' ? hostedReview : null
@@ -37,6 +39,10 @@ export function selectChecksPanelReview({
   if (giteaHostedReview) {
     return giteaHostedReview
   }
+  const giteeHostedReview = hostedReview?.provider === 'gitee' ? hostedReview : null
+  if (giteeHostedReview) {
+    return giteeHostedReview
+  }
   const cnbHostedReview = hostedReview?.provider === 'cnb' ? hostedReview : null
   if (cnbHostedReview) {
     return cnbHostedReview
@@ -46,6 +52,7 @@ export function selectChecksPanelReview({
     linkedBitbucketPR !== null ||
     linkedAzureDevOpsPR !== null ||
     linkedGiteaPR !== null ||
+    linkedGiteePR !== null ||
     linkedCnbPR !== null
   if (hasNonGitHubLinkedReview) {
     return null

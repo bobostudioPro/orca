@@ -15,6 +15,7 @@ import { registerFilesystemWatcherHandlers } from '../filesystem/watchers/filesy
 import { registerGitHubHandlers } from '../source-control/github'
 import { registerLazyGitLabHandlers } from '../source-control/lazy-gitlab-handlers'
 import { registerLazyGiteaHandlers } from '../source-control/lazy-gitea-handlers'
+import { registerLazyGiteeHandlers } from '../source-control/lazy-gitee-handlers'
 import { registerLazyCnbHandlers } from '../source-control/lazy-cnb-handlers'
 import { registerLazyLinearHandlers } from '../linear/lazy-linear-handlers'
 import { registerLazyJiraHandlers } from '../jira/lazy-jira-handlers'
@@ -124,6 +125,7 @@ export async function registerCoreHandlers(
     registerGitHubHandlers(store, stats, runtime)
     registerLazyGitLabHandlers(store)
     registerLazyGiteaHandlers(store)
+    registerLazyGiteeHandlers(store)
     registerLazyCnbHandlers(store)
     registerLazySecondaryIpcHandlers(store, stats, runtime, keybindings)
     registerLazyLinearHandlers()

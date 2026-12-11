@@ -53,6 +53,9 @@ export function workspaceAttachmentReferenceLabel(
   if (item.provider === 'linear' || item.provider === 'jira') {
     return item.identifier ?? item.linearIdentifier ?? item.jiraIdentifier ?? `#${item.number}`
   }
+  if (item.provider === 'gitee' && item.identifier) {
+    return item.identifier
+  }
   return formats[item.type](item.number)
 }
 

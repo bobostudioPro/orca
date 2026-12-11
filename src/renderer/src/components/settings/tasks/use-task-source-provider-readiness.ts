@@ -65,6 +65,7 @@ export function useTaskSourceProviderReadiness(
     preflightStatus?.glab?.installed === true &&
     preflightStatus.glab.authenticated === true
   const giteaConnected = reviewReadyForConnection && preflightStatus?.gitea?.configured === true
+  const giteeConnected = reviewReadyForConnection && preflightStatus?.gitee?.configured === true
   const cnbConnected = reviewReadyForConnection && preflightStatus?.cnb?.configured === true
   const jiraChecking = jiraStatusContextKey !== providerRuntimeContextKey || !jiraStatusChecked
   const jiraConnected = !jiraChecking && jiraStatus.connected === true
@@ -94,6 +95,12 @@ export function useTaskSourceProviderReadiness(
         unavailable: reviewUnavailable,
         visible: visible.has('gitea')
       },
+      gitee: {
+        connected: giteeConnected,
+        checking: reviewChecking,
+        unavailable: reviewUnavailable,
+        visible: visible.has('gitee')
+      },
       cnb: {
         connected: cnbConnected,
         checking: reviewChecking,
@@ -118,6 +125,7 @@ export function useTaskSourceProviderReadiness(
     githubConnected,
     gitlabConnected,
     giteaConnected,
+    giteeConnected,
     cnbConnected,
     jiraChecking,
     jiraConnected,

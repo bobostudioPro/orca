@@ -107,6 +107,14 @@ export const TaskProviderIdentity = lazyZodSchema(() =>
         .passthrough(),
       z
         .object({
+          provider: z.literal('gitee'),
+          host: z.string().nullable().optional(),
+          owner: z.string().nullable().optional(),
+          repo: z.string().nullable().optional()
+        })
+        .passthrough(),
+      z
+        .object({
           provider: z.literal('linear'),
           workspaceId: z.string().nullable().optional(),
           workspaceName: z.string().nullable().optional(),
@@ -131,7 +139,7 @@ export const TaskSourceContext = lazyZodSchema(() =>
   z
     .object({
       kind: z.literal('task-source'),
-      provider: z.enum(['github', 'gitlab', 'gitea', 'linear', 'jira']),
+      provider: z.enum(['github', 'gitlab', 'gitea', 'gitee', 'linear', 'jira']),
       projectId: requiredString('Missing source project id'),
       hostId: ExecutionHostId,
       projectHostSetupId: OptionalNullablePlainString,

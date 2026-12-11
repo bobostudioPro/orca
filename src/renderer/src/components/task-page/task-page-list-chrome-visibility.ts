@@ -31,6 +31,8 @@ export function shouldHideTaskPageListChrome({
       return hasGitLabDetail
     case 'gitea':
       return hasGiteaDetail
+    case 'gitee':
+      return false
     case 'cnb':
       return hasCnbDetail
     case 'jira':

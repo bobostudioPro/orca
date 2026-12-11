@@ -46,6 +46,10 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     async () => (await import('./source-control/gitea/gitea')).GITEA_METHODS
   ),
   prefixRpcMethodGroup(
+    ['gitee.'],
+    async () => (await import('./source-control/gitee/gitee')).GITEE_METHODS
+  ),
+  prefixRpcMethodGroup(
     ['bitbucket.'],
     async () => (await import('./source-control/bitbucket/bitbucket')).BITBUCKET_METHODS
   ),

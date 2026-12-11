@@ -11,7 +11,7 @@ import type { ChecksPanelPollingInput } from './use-checks-panel-polling'
 import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
 import type { PRComment } from '../../../../../../shared/github/comments/comment-types'
 
-export type WorkItemDetailsProvider = 'gitea' | 'cnb'
+export type WorkItemDetailsProvider = 'gitea' | 'gitee' | 'cnb'
 
 export type WorkItemDetails = {
   checks: PRCheckDetail[]
@@ -63,6 +63,7 @@ export function useWorkItemDetailsFetch({
     } = {}) => {
       const {
         activeGiteaReview,
+        activeGiteeReview,
         activeCnbReview,
         repo,
         branch,
@@ -79,7 +80,12 @@ export function useWorkItemDetailsFetch({
         pollIntervalRef,
         prevChecksRef
       } = modelRef.current
-      const activeReview = provider === 'gitea' ? activeGiteaReview : activeCnbReview
+      const activeReview =
+        provider === 'gitea'
+          ? activeGiteaReview
+          : provider === 'gitee'
+            ? activeGiteeReview
+            : activeCnbReview
       const targetNumber = prNumberOverride ?? activeReview?.number ?? null
       const targetHeadSha =
         headShaOverride === undefined ? (activeReview?.headSha ?? null) : headShaOverride

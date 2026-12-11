@@ -22,7 +22,7 @@ function isDesktopOwnedHost(hostId: TaskSourceContext['hostId']): boolean {
 }
 
 function getRepoBackedProviderToolStatus(
-  provider: Extract<TaskProvider, 'github' | 'gitlab' | 'gitea' | 'cnb'>,
+  provider: Extract<TaskProvider, 'github' | 'gitlab' | 'gitea' | 'gitee' | 'cnb'>,
   preflightStatus: PreflightStatus | null
 ): ProviderAvailabilityStatus | null {
   if (!preflightStatus) {
@@ -37,6 +37,13 @@ function getRepoBackedProviderToolStatus(
     }
     // A configured server URL is enough for public repos; a missing token is a separate notice.
     const configured = preflightStatus.gitea?.configured === true
+    return { installed: configured, authenticated: configured }
+  }
+  if (provider === 'gitee') {
+    if (!Object.hasOwn(preflightStatus, 'gitee')) {
+      return 'unsupported'
+    }
+    const configured = preflightStatus.gitee?.configured === true
     return { installed: configured, authenticated: configured }
   }
   if (provider === 'cnb') {
@@ -68,7 +75,7 @@ function getProviderReason(
 }
 
 export function getRepoBackedProviderAvailability(args: {
-  provider: Extract<TaskProvider, 'github' | 'gitlab' | 'gitea' | 'cnb'>
+  provider: Extract<TaskProvider, 'github' | 'gitlab' | 'gitea' | 'gitee' | 'cnb'>
   contexts: readonly TaskSourceContext[]
   preflightStatus: PreflightStatus | null
   preflightReady: boolean

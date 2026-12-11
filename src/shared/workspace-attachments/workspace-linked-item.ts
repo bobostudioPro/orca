@@ -31,6 +31,7 @@ export function normalizeWorkspaceLinkedItem(value: unknown): WorkspaceLinkedIte
     raw.provider !== 'github' &&
     raw.provider !== 'gitlab' &&
     raw.provider !== 'gitea' &&
+    raw.provider !== 'gitee' &&
     raw.provider !== 'cnb' &&
     raw.provider !== 'linear' &&
     raw.provider !== 'jira'
@@ -56,6 +57,9 @@ export function normalizeWorkspaceLinkedItem(value: unknown): WorkspaceLinkedIte
     number: raw.number,
     title: raw.title.trim(),
     url: raw.url.trim(),
+    ...(typeof raw.identifier === 'string' && raw.identifier.trim().length > 0
+      ? { identifier: raw.identifier.trim() }
+      : {}),
     ...(typeof raw.linearIdentifier === 'string' && raw.linearIdentifier.trim().length > 0
       ? { linearIdentifier: raw.linearIdentifier.trim() }
       : {}),
