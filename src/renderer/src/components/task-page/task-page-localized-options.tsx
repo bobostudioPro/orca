@@ -1,6 +1,9 @@
 import React from 'react'
-import { Github, Gitlab, GitPullRequestArrow, LayoutGrid, List } from 'lucide-react'
+import { Github, Gitlab, LayoutGrid, List } from 'lucide-react'
 
+import { CloudNativeBuildIcon } from '@/components/icons/CloudNativeBuildIcon'
+import { GiteaIcon } from '@/components/icons/GiteaIcon'
+import { GiteeIcon } from '@/components/icons/GiteeIcon'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import {
@@ -143,17 +146,17 @@ export const getSourceOptions = createLocalizedCatalog((): SourceOption[] => [
   {
     id: 'gitea',
     label: translate('auto.components.TaskPage.giteaSourceLabel', 'Gitea / Forgejo'),
-    Icon: ({ className }) => <GitPullRequestArrow className={className} />
+    Icon: ({ className }) => <GiteaIcon className={className} />
   },
   {
     id: 'gitee',
     label: translate('auto.components.TaskPage.giteeSourceLabel', 'Gitee'),
-    Icon: ({ className }) => <GitPullRequestArrow className={className} />
+    Icon: ({ className }) => <GiteeIcon className={className} />
   },
   {
     id: 'cnb',
     label: translate('auto.components.TaskPage.cnbSourceLabel', 'CNB'),
-    Icon: ({ className }) => <GitPullRequestArrow className={className} />
+    Icon: ({ className }) => <CloudNativeBuildIcon className={className} />
   },
   {
     id: 'linear',
