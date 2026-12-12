@@ -75,6 +75,7 @@ export function buildDefaultSettings(args: {
     // Why empty: the editor keeps following the terminal font unless the user opts in.
     editorFontFamily: '',
     editorWordWrap: true,
+    editorRemoteJsonSchemas: true,
     richMarkdownSpellcheckEnabled: true,
     markdownDefaultViewMode: 'rich',
     markdownReviewToolsEnabled: true,
@@ -138,8 +139,7 @@ export function buildDefaultSettings(args: {
     // Why: default-on everywhere so it round-trips across platforms; only darwin acts on it.
     showMenuBarIcon: true,
     terminalClipboardOnSelect: false,
-    // Trim only the shared leading-space gutter, preserving relative indentation.
-    terminalCopyTrimsGutter: true,
+    terminalCopyTrimsGutter: true, // Trim only the shared leading-space gutter, preserving relative indentation.
     // Default OSC52 supports Zellij/tmux/nvim with queries disabled and capped writes; the stamp migrates persisted false once in both Electron and web localStorage stores.
     terminalAllowOsc52Clipboard: true,
     terminalAllowOsc52ClipboardDefaultedOnForAllUsers: true,
@@ -301,17 +301,15 @@ export function buildDefaultSettings(args: {
     androidSdkPath: null,
     // Why: indefinite hold — the "Restore" banner is the explicit return action, no wall-clock guess. See docs/mobile-fit-hold.md.
     mobileAutoRestoreFitMs: null,
-    // Why: Anywhere (Relay + local) is the default; local-only is written only on explicit same-network choice.
-    mobilePairingConnectionMode: 'automatic',
+    mobilePairingConnectionMode: 'automatic', // Anywhere (Relay + local) is the default; local-only is written only on explicit same-network choice.
     mobilePairingCustomAddress: null,
-    mobilePairingCustomAddresses: [],
+    mobilePairingCustomAddresses: [], // Additional explicit addresses are opt-in.
     machineName: '',
     ...DEFAULT_EXPERIMENTAL_SETTINGS,
     compactWorktreeCards: false,
     // Why: local desktop stays the default until the user picks a saved runtime environment.
     activeRuntimeEnvironmentId: null,
-    // Why: null keeps Automatic host selection (follow active workspace) until the user pins a default host.
-    defaultWorktreeHostId: null,
+    defaultWorktreeHostId: null, // null keeps Automatic host selection (follow active workspace) until the user pins a default host.
     // Why: hydrate a stable empty shape so renderer optional-chained reads never hit undefined.
     githubProjects: { pinned: [], recent: [], lastViewByProject: {}, activeProject: null },
     // Why: keep agent/model maps empty so first use follows the default agent's model, not a frozen stale choice.
